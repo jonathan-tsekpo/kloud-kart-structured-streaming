@@ -1,0 +1,15 @@
+# Secrets: never commit (graded, non-negotiable)
+.env
+
+# Runtime data: the feed and Spark's progress records
+landing/
+checkpoints/
+
+# Generator answer keys from dev runs (commit chosen ones deliberately)
+truth/dev/
+
+# Python / OS noise
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
