@@ -59,7 +59,9 @@ Look for a line containing `stream_events.py`. Only `sleep infinity` and `ps` me
 ```
 batch 57: files=2 rows=161 inserted=158 duplicates=1 quarantined=2 (conflicts 0) reasons={...} worst landed->queryable=5.2s
 ```
-You can also watch it in the Spark UI at http://localhost:4040 (Structured Streaming tab) while it runs.
+You can also watch it in the Spark UI at http://localhost:4040 (Structured Streaming tab) while it runs. If `SPARK_UI_PORT` is set in `.env` (e.g. 4042, because another lab's Spark holds 4040), use that port instead.
+
+**Two labs on one machine:** `docker compose` acts on the `docker-compose.yml` of the folder you're in. Check the prompt ends in this project's folder before any command. Stop another lab's stack with `docker compose stop` **in that lab's folder**.
 
 **How fresh is the data?**
 ```

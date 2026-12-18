@@ -19,6 +19,7 @@ Prints PASS/FAIL per check and exits non-zero on any FAIL.
 No password: PG* environment variables only.
 DRAFT (Claude, 2026-12-17) for Jonathan to run and explain.
 """
+
 from __future__ import annotations
 
 import datetime as dt
@@ -27,15 +28,15 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import kk_clean  # noqa: E402
-import kk_sink  # noqa: E402
+import kk_clean
+import kk_sink
 
 UTC = dt.timezone.utc
 LANDING = Path(os.environ.get("LANDING_DIR", "/opt/kloudkart/landing"))
 
 
 def landed_ms(p: Path) -> dt.datetime:
-    ms = p.stat().st_mtime_ns // 1_000_000                 # Spark's precision
+    ms = p.stat().st_mtime_ns // 1_000_000  # Spark's precision
     return dt.datetime.fromtimestamp(ms // 1000, UTC).replace(microsecond=(ms % 1000) * 1000)
 
 
@@ -53,7 +54,8 @@ def main() -> int:
     fails = 0
     with kk_sink.connect() as c:
         read, batches = c.execute(
-            "SELECT coalesce(sum(rows_read),0), count(*) FROM ingest_batches").fetchone()
+            "SELECT coalesce(sum(rows_read),0), count(*) FROM ingest_batches"
+        ).fetchone()
         stored = {r[0] for r in c.execute("SELECT event_id FROM shopper_events")}
         score_diff = c.execute("""
             WITH fresh AS (
@@ -78,30 +80,42 @@ def main() -> int:
     if read == data_lines:
         print(f"ROWS   PASS  rows read {read} = data lines {data_lines}")
     elif read > data_lines:
-        print(f"ROWS   NOTE  rows read {read} > data lines {data_lines}: {read - data_lines} re-read "
-              "(replay / re-run batch); EVENTS and SCORE decide whether any was counted twice")
+        print(
+            f"ROWS   NOTE  rows read {read} > data lines {data_lines}: {read - data_lines} re-read "
+            "(replay / re-run batch); EVENTS and SCORE decide whether any was counted twice"
+        )
     else:
         fails += 1
-        print(f"ROWS   FAIL  rows read {read} < data lines {data_lines}: "
-              f"{data_lines - read} lines not read yet (job behind?) or lost")
+        print(
+            f"ROWS   FAIL  rows read {read} < data lines {data_lines}: "
+            f"{data_lines - read} lines not read yet (job behind?) or lost"
+        )
 
     missing, extra = expected - stored, stored - expected
     if not missing and not extra:
         print(f"EVENTS PASS  {len(stored)} stored = {len(expected)} expected from a fresh re-clean")
     else:
         fails += 1
-        print(f"EVENTS FAIL  missing {len(missing)} (e.g. {sorted(missing)[:3]}), "
-              f"extra {len(extra)} (e.g. {sorted(extra)[:3]})")
+        print(
+            f"EVENTS FAIL  missing {len(missing)} (e.g. {sorted(missing)[:3]}), "
+            f"extra {len(extra)} (e.g. {sorted(extra)[:3]})"
+        )
 
     if score_diff == 0 and totals[2] == totals[0]:
-        print(f"SCORE  PASS  scoreboard {totals[2]} = stored events {totals[0]}; "
-              f"purchases {totals[3]} = {totals[1]}")
+        print(
+            f"SCORE  PASS  scoreboard {totals[2]} = stored events {totals[0]}; "
+            f"purchases {totals[3]} = {totals[1]}"
+        )
     else:
         fails += 1
-        print(f"SCORE  FAIL  {score_diff} minute/category cells differ; scoreboard {totals[2]} "
-              f"vs events {totals[0]}; purchases {totals[3]} vs {totals[1]}")
-    print(f"(quarantine holds {totals[4]} rows; fresh re-clean puts {len(res.quarantine)} "
-          f"lines there, copies included)")
+        print(
+            f"SCORE  FAIL  {score_diff} minute/category cells differ; scoreboard {totals[2]} "
+            f"vs events {totals[0]}; purchases {totals[3]} vs {totals[1]}"
+        )
+    print(
+        f"(quarantine holds {totals[4]} rows; fresh re-clean puts {len(res.quarantine)} "
+        f"lines there, copies included)"
+    )
     print("RESULT", "PASS" if fails == 0 else f"FAIL ({fails})")
     return 1 if fails else 0
 

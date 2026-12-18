@@ -54,8 +54,10 @@ WITH anchor AS (
     SELECT s.category,
            sum(s.cart_adds) FILTER (WHERE s.minute_start >= b.t_from)                          AS c_now,
            sum(s.purchases) FILTER (WHERE s.minute_start >= b.t_from)                          AS p_now,
-           sum(s.cart_adds) FILTER (WHERE s.minute_start < b.t_from AND s.minute_start >= b.day_start) AS c_before,
-           sum(s.purchases) FILTER (WHERE s.minute_start < b.t_from AND s.minute_start >= b.day_start) AS p_before,
+           sum(s.cart_adds) FILTER (WHERE s.minute_start < b.t_from
+                                      AND s.minute_start >= b.day_start)            AS c_before,
+           sum(s.purchases) FILTER (WHERE s.minute_start < b.t_from
+                                      AND s.minute_start >= b.day_start)            AS p_before,
            min(b.t_from) AS t_from, min(b.t_to) AS t_to
     FROM category_scoreboard s CROSS JOIN bounds b
     WHERE s.minute_start >= b.day_start AND s.minute_start < b.t_to

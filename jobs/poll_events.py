@@ -14,6 +14,7 @@ Run it in the Spark container so it gets the same 2 CPUs / 4 GB:
 
 DRAFT (Claude, 2026-12-17) for Jonathan to run and explain.
 """
+
 from __future__ import annotations
 
 import datetime as dt
@@ -23,7 +24,7 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import kk_sink  # noqa: E402
+import kk_sink
 
 UTC = dt.timezone.utc
 LANDING = Path(os.environ.get("LANDING_DIR", "/opt/kloudkart/landing"))
@@ -34,10 +35,12 @@ def main() -> None:
     products = kk_sink.load_products()
     with kk_sink.connect() as c:
         done = {r[0] for r in c.execute("SELECT file_name FROM processed_files")}
-        batch_id = c.execute("SELECT coalesce(max(batch_id), -1) + 1 FROM ingest_batches"
-                             ).fetchone()[0]
-    print(f"ready: landing={LANDING} interval={INTERVAL}s products={len(products)} "
-          f"files already read={len(done)}", flush=True)
+        batch_id = c.execute("SELECT coalesce(max(batch_id), -1) + 1 FROM ingest_batches").fetchone()[0]
+    print(
+        f"ready: landing={LANDING} interval={INTERVAL}s products={len(products)} "
+        f"files already read={len(done)}",
+        flush=True,
+    )
     while True:
         tick = time.monotonic()
         started = dt.datetime.now(UTC)
@@ -54,9 +57,11 @@ def main() -> None:
             names = [p.name for p in new]
 
             def record_files(cur, names=names, b=batch_id):
-                cur.executemany("INSERT INTO processed_files (file_name, batch_id) "
-                                "VALUES (%s, %s) ON CONFLICT DO NOTHING",
-                                [(n, b) for n in names])
+                cur.executemany(
+                    "INSERT INTO processed_files (file_name, batch_id) "
+                    "VALUES (%s, %s) ON CONFLICT DO NOTHING",
+                    [(n, b) for n in names],
+                )
 
             kk_sink.write_lines(lines, batch_id, products, started, extra=record_files)
             done.update(names)

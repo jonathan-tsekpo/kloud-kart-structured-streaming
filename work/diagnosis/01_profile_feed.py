@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """
 01_profile_feed.py - profile the raw 5B feed BEFORE any Spark code.
 
@@ -12,6 +11,7 @@ data_findings.md has a number and a way it was detected.
 
 Read-only: it never moves, renames or edits a landed file.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -22,9 +22,21 @@ import re
 from collections import Counter, defaultdict
 from pathlib import Path
 
-HEADER = ["event_id", "event_time", "session_id", "customer_id", "product_id",
-          "category", "event_type", "quantity", "unit_price", "currency",
-          "device", "city"]
+HEADER = [
+    "event_id",
+    "event_time",
+    "session_id",
+    "customer_id",
+    "product_id",
+    "category",
+    "event_type",
+    "quantity",
+    "unit_price",
+    "currency",
+    "device",
+    "city",
+]
+UTC = dt.timezone.utc
 NAME_RE = re.compile(r"^events_(\d{6})_(\d{8}T\d{6})\.csv$")
 
 
@@ -35,19 +47,19 @@ def classify_time(s: str):
         return "blank", None
     if re.fullmatch(r"\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}", s):
         try:
-            return "iso_space", dt.datetime.strptime(s, "%Y-%m-%d %H:%M:%S")
+            return "iso_space", dt.datetime.strptime(s, "%Y-%m-%d %H:%M:%S").replace(tzinfo=UTC)
         except ValueError:
             return "iso_space_INVALID", None
     if re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\+00:00", s):
         try:
-            return "iso_T_offset", dt.datetime.strptime(s[:19], "%Y-%m-%dT%H:%M:%S")
+            return "iso_T_offset", dt.datetime.fromisoformat(s)
         except ValueError:
             return "iso_T_INVALID", None
     if re.fullmatch(r"\d{12,14}", s):
-        return "epoch_millis", dt.datetime.fromtimestamp(int(s) / 1000, dt.timezone.utc).replace(tzinfo=None)
+        return "epoch_millis", dt.datetime.fromtimestamp(int(s) / 1000, UTC)
     if re.fullmatch(r"\d{2}/\d{2}/\d{4} \d{2}:\d{2}", s):
         try:
-            return "dd/mm/yyyy_hh:mm", dt.datetime.strptime(s, "%d/%m/%Y %H:%M")
+            return "dd/mm/yyyy_hh:mm", dt.datetime.strptime(s, "%d/%m/%Y %H:%M").replace(tzinfo=UTC)
         except ValueError:
             return "ddmmyyyy_INVALID", None
     return "unrecognised", None
@@ -79,7 +91,7 @@ def main() -> int:
     file_issues = Counter()
     data_rows_total = 0
     rows_by_file = {}
-    all_rows = []          # (file, line_no, fields)
+    all_rows = []  # (file, line_no, fields)
     for p in files:
         m = NAME_RE.match(p.name)
         if not m:
@@ -94,7 +106,7 @@ def main() -> int:
         if not has_header:
             file_issues["no_header_line"] += 1
         elif header != HEADER:
-            extra = header[len(HEADER):] if header[:len(HEADER)] == HEADER else header
+            extra = header[len(HEADER) :] if header[: len(HEADER)] == HEADER else header
             file_issues[f"header_differs:{extra}"] += 1
         rows_by_file[p.name] = len(body)
         data_rows_total += len(body)
@@ -110,17 +122,24 @@ def main() -> int:
     if truth:
         missing = sorted(set(tfiles) - set(rows_by_file))
         extra = sorted(set(rows_by_file) - set(tfiles))
-        diff = [(n, tfiles[n]["rows"], rows_by_file[n]) for n in tfiles
-                if n in rows_by_file and tfiles[n]["rows"] != rows_by_file[n]]
-        out(f"vs truth: files in truth not landed={missing}; landed not in truth={extra}; "
-            f"row-count mismatches={diff[:10]}")
-        out(f"truth flags: no-header files={[n for n,f in tfiles.items() if not f['header']]}; "
-            f"extra-column files={[n for n,f in tfiles.items() if f['extra_column']]}")
+        diff = [
+            (n, tfiles[n]["rows"], rows_by_file[n])
+            for n in tfiles
+            if n in rows_by_file and tfiles[n]["rows"] != rows_by_file[n]
+        ]
+        out(
+            f"vs truth: files in truth not landed={missing}; landed not in truth={extra}; "
+            f"row-count mismatches={diff[:10]}"
+        )
+        out(
+            f"truth flags: no-header files={[n for n, f in tfiles.items() if not f['header']]}; "
+            f"extra-column files={[n for n, f in tfiles.items() if f['extra_column']]}"
+        )
 
     # ----------------------------------------------------------- row level
     width = Counter()
     short_rows = []
-    ids = defaultdict(list)          # event_id -> [(file, line, tuple(fields))]
+    ids = defaultdict(list)  # event_id -> [(file, line, tuple(fields))]
     fmt = Counter()
     late = Counter()
     etype = Counter()
@@ -139,17 +158,23 @@ def main() -> int:
         if len(f) < len(HEADER):
             short_rows.append((fname, line, len(f)))
             continue
-        f = f[:len(HEADER)]
+        f = f[: len(HEADER)]
         (eid, et, sid, cid, pid, cat, typ, qty, price, cur, dev, cty) = f
         ids[eid].append((fname, line, tuple(f)))
         label, ts = classify_time(et)
         fmt[label] += 1
         m = NAME_RE.match(fname)
-        landed = dt.datetime.strptime(m.group(2), "%Y%m%dT%H%M%S")
+        landed = dt.datetime.strptime(m.group(2), "%Y%m%dT%H%M%S").replace(
+            tzinfo=UTC
+        )  # generator names files in local time; UTC here
         if ts is not None:
             lag = (landed - ts).total_seconds()
             if lag < 0:
-                late["after file-name second (sub-second epoch, harmless)" if lag > -1 else "event after file time by >1 s (clock skew?)"] += 1
+                late[
+                    "after file-name second (sub-second epoch, harmless)"
+                    if lag > -1
+                    else "event after file time by >1 s (clock skew?)"
+                ] += 1
             elif lag <= 30:
                 late["0-30 s"] += 1
             elif lag <= 120:
@@ -216,8 +241,10 @@ def main() -> int:
     out(f"\n## currency\n{dict(currency)}")
     out(f"\n## city\n{dict(city.most_common())}")
     out(f"\n## device\n{dict(device.most_common())}")
-    out(f"\n## blanks\nsession_id blank: {session_blank}; customer_id blank: {customer_blank} "
-        f"({customer_blank / max(n, 1):.1%})")
+    out(
+        f"\n## blanks\nsession_id blank: {session_blank}; customer_id blank: {customer_blank} "
+        f"({customer_blank / max(n, 1):.1%})"
+    )
     return 0
 
 

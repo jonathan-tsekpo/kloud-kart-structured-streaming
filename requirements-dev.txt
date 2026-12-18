@@ -1,0 +1,2 @@
+# Development tools only (not needed to run the pipeline).
+ruff==0.16.9    # `ruff check .` and `ruff format --check .` (rules in ruff.toml)

@@ -24,7 +24,8 @@ ON CONFLICT (product_id) DO NOTHING;
 ALTER TABLE shopper_events ALTER COLUMN product_id     DROP NOT NULL;
 ALTER TABLE shopper_events ALTER COLUMN unit_price_ghs DROP NOT NULL;
 ALTER TABLE shopper_events ADD COLUMN IF NOT EXISTS category_source text;   -- 'product' | 'row_label'
-ALTER TABLE shopper_events ADD COLUMN IF NOT EXISTS data_issues     text;   -- e.g. 'unknown_product;price_unreadable'
+-- data_issues, e.g. 'unknown_product;price_unreadable'
+ALTER TABLE shopper_events ADD COLUMN IF NOT EXISTS data_issues     text;
 -- fingerprint of the row as it arrived: tells a harmless copy (same
 -- fingerprint) from an event_id conflict (same id, different content)
 ALTER TABLE shopper_events ADD COLUMN IF NOT EXISTS raw_fingerprint text NOT NULL DEFAULT '';

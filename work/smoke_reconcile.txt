@@ -1,0 +1,6 @@
+landing: 40 files, 3219 data lines | batches logged: 25
+ROWS   PASS  rows read 3219 = data lines 3219
+EVENTS PASS  3155 stored = 3155 expected from a fresh re-clean
+SCORE  PASS  scoreboard 3155 = stored events 3155; purchases 91 = 91
+(quarantine holds 42 rows; fresh re-clean puts 43 lines there, copies included)
+RESULT PASS

@@ -1,0 +1,88 @@
+# Kloud Kart — live shopper events (Module 5B)
+
+A streaming pipeline that loads Kloud Kart's shopper-event feed (CSV files dropped into a folder every few seconds) into PostgreSQL within 30 seconds:
+
+- **Duplicate-safe** against re-uploads and late files, for raw events and the live per-category scoreboard alike.
+- **Messy rows** are quarantined with a reason, never silently dropped.
+- **A freshness alert** emails the on-call inbox when data goes stale.
+
+**Tested on:** `<SHA>` — Windows 11, Docker Desktop (WSL2), Spark container pinned to 2 CPUs / 4 GiB, landing folder in a Docker volume. End-to-end smoke test: `python run_all.py` → 2-minute feed → `reconcile.py` **RESULT PASS** (18 Dec 2026, 12:17 UTC; `work/smoke_reconcile.txt`).
+
+## Deliverables
+
+| Brief item | Where |
+|---|---|
+| 1. Diagnosis | [`data_findings.md`](data_findings.md) (12 findings, reconciled, ranked by risk) |
+| 2. Pipeline + SQL for every table | [`jobs/`](jobs), [`sql/`](sql), [`run_all.py`](run_all.py) |
+| 3. Decisions + latency | [`decisions/ADR-001…003`](decisions), [`latency_report.md`](latency_report.md) |
+| 4. Load test + "Is Spark justified?" | [`work/load_test/`](work/load_test), [`decisions/ADR-004-is-spark-justified.md`](decisions/ADR-004-is-spark-justified.md) |
+| 5. Freshness alert | [`jobs/freshness_alert.py`](jobs/freshness_alert.py), demonstrated in [`postmortem.md`](postmortem.md) |
+| 6. Runbook + post-mortem | [`runbook.md`](runbook.md), [`postmortem.md`](postmortem.md) (Drill 1, self-run rehearsal), [`work/drills/`](work/drills) |
+| 7. Memo to Nana | [`client_memo.md`](client_memo.md) |
+| 8. Improvement | [`improvement.md`](improvement.md), [`sql/005_cart_gap.sql`](sql/005_cart_gap.sql) |
+
+## Requirements
+
+- **Docker Desktop** (Windows/macOS; WSL2 on Windows) or Docker Engine with Compose v2. Check with `docker compose version`.
+- **Python 3.10 or newer on the host**, standard library only. It runs `run_all.py` and the load-test script. Everything else runs in containers.
+- **Inside the Spark container:** Python **3.10.12** (`.python-version`), Java 17 (Temurin 17.0.19), Spark/PySpark **4.1.3**, `psycopg[binary]==3.3.6`. Pinned in `spark/Dockerfile` and [`requirements.txt`](requirements.txt), which lists what `pip list` shows in the container. Lint tool: [`requirements-dev.txt`](requirements-dev.txt).
+- **Port 4040** is used for Spark's monitoring page. If another lab's Spark already holds it, set `SPARK_UI_PORT=4042` in `.env`. This only moves the web page; the pipeline doesn't use the port.
+
+## Setup (once)
+
+1. **Create your `.env`** from the example. **Never commit it**: it's in `.gitignore`.
+   ```
+   copy .env.example .env        # PowerShell / cmd   (bash: cp .env.example .env)
+   notepad .env
+   ```
+   Set:
+   - `POSTGRES_PASSWORD` and `PGPASSWORD` to the **same** value of your choice.
+   - `LANDING_DIR=spark_landing`, so the landing folder is a Docker volume. On the Windows shared-folder default, freshness breaks after about 2½ hours of feed. See `latency_report.md`.
+2. **Build and start everything, in order:**
+   ```
+   python run_all.py
+   ```
+   This starts the containers, waits for the database, checks the landing folder is a volume, applies `sql/001` … `sql/005` in order (all re-runnable), then starts the streaming job and the freshness checker in the background.
+
+## Run order
+
+| Step | Command | What to expect |
+|---|---|---|
+| 1 | `python run_all.py` | "Ready." Products = 26 |
+| 2 | `python run_all.py --status` | job and checker both `True` |
+| 3 | open http://localhost:8025 | the alert inbox (Mailpit) |
+| 4 | start a feed (below) | `batch N: …` lines in `jobs/logs/run_*.log` every ~5 s |
+| 5 | `docker compose exec spark python3 /opt/kloudkart/jobs/reconcile.py` | after the feed stops: **RESULT PASS** |
+| 6 | `python run_all.py --stop` | job and checker stopped; data and checkpoint kept |
+
+**Feed (step 4).** The generator writes into the landing volume from its own short-lived container, so it doesn't use the Spark container's CPUs:
+```
+docker run --rm -v resourcesmodule5b_spark_landing:/opt/kloudkart/landing -v "${PWD}:/w" -w /w --entrypoint python3 kloudkart-spark:4.1.3 event_generator.py --cohort cohort_1 --out /opt/kloudkart/landing --minutes 2 --emit-truth truth/dev/smoke.json
+```
+In cmd, use `"%cd%:/w"` instead of `"${PWD}:/w"`. The volume name is `<folder name>_spark_landing`; `docker volume ls` shows yours.
+
+**Re-upload test:** the same command with `--replay /opt/kloudkart/landing` instead of `--cohort … --emit-truth …`.
+
+`run_all.py` wraps Docker Compose: it starts the stack with `docker compose --profile alerts up -d --build`, and `--stop` stops only the job and the checker. To stop the containers as well: `docker compose --profile alerts down` (data and checkpoint kept). Adding `-v` to that command **deletes** the database and landing volumes.
+
+**Stop / recover / reset:** see [`runbook.md`](runbook.md), sections 3, 6–9. Never empty the tables while keeping the checkpoint.
+
+## Measurements
+
+```
+python work/load_test/run_load_test.py --volume resourcesmodule5b_spark_landing --rates 26 160 640 1280 2560
+python work/load_test/run_load_test.py --engine poll --volume resourcesmodule5b_spark_landing --rates 26 160 640 1280 2560
+```
+Each step resets the pipeline, runs a 3-minute feed at the asked rate, and appends one row to `work/load_test/results*.csv`. It stops at the first step where freshness breaks. Results and method: `latency_report.md`, ADR-004.
+
+## Repository map
+
+```
+jobs/            stream_events.py (Spark job) · kk_clean.py (cleaning rules) · kk_sink.py (exactly-once writer)
+                 poll_events.py (plain-Python comparison) · freshness_alert.py · reconcile.py
+sql/             001–004 tables · 005 cart-gap improvement · demo_cart_gap.sql
+decisions/       ADR-001 … ADR-004
+work/            diagnosis/ (feed profile) · load_test/ (script + results) · drills/ (Drill 1 evidence)
+truth/           generator answer keys used for reconciliation
+jobs/logs/       selected run logs kept as evidence (others are git-ignored)
+```

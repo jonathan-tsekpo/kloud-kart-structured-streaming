@@ -18,3 +18,7 @@ Thumbs.db
 jobs/logs/
 work/*.log
 work/diag_*.txt
+
+# Local Python environments
+.venv/
+venv/
