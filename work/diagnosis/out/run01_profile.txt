@@ -1,0 +1,59 @@
+# Feed profile: landing  (60 files)
+truth manifest: cohort=cohort_1 batches=60 rows=4718
+hidden/partial files present: 0 []
+
+## Files
+sequence range 2..61, missing numbers: []
+  no_header_line: 2 file(s)
+data rows (lines after any header): 4718
+vs truth: files in truth not landed=[]; landed not in truth=[]; row-count mismatches=[]
+truth flags: no-header files=['events_000033_20261217T142311.csv', 'events_000034_20261217T142314.csv']; extra-column files=[]
+
+## Row shape
+fields per row: {4: 1, 5: 2, 6: 1, 7: 2, 8: 1, 9: 2, 11: 1, 12: 4708}
+short rows (fewer than 12 fields): 10 e.g. [('events_000009_20261217T142158.csv', 60, 9), ('events_000013_20261217T142210.csv', 11, 9), ('events_000013_20261217T142210.csv', 25, 11), ('events_000015_20261217T142216.csv', 53, 7), ('events_000017_20261217T142222.csv', 59, 5)]
+
+## Duplicates (on event_id), rows with 12+ fields = 4708
+distinct event_ids: 4670; extra copies: 38
+  exact copies (whole row identical): 26
+  same event_id, different content:   12
+  extra copies whose twin is in another file: 12
+
+## event_time formats
+{'iso_space': 3747, 'iso_T_offset': 617, 'epoch_millis': 253, 'dd/mm/yyyy_hh:mm': 79, 'iso_space_INVALID': 6, 'unrecognised': 4, 'blank': 2}
+lateness (file-name time minus event_time):
+{'0-30 s': 4455, '2-60 min': 147, '30 s-2 min': 62, '> 1 h': 23, 'after file-name second (sub-second epoch, harmless)': 9}
+
+## event_type spellings
+{'view': 2010, 'product_view': 684, 'View': 662, 'PAGE_VIEW': 637, 'add_to_cart': 354, 'cart_add': 126, 'AddToCart': 107, 'purchase': 64, 'PURCHASE': 23, 'checkout': 21, 'Purchase': 20}
+
+## category spellings
+{'Phones and Accessories': 1511, 'Appliances': 1087, 'Fashion': 1046, 'Groceries': 1038, 'fashion': 9, 'phones & accessories': 8, 'PHONES AND ACCESSORIES': 4, 'Phones and accessories': 3, 'Groceries ': 2}
+products seen with more than one category label: 16
+  9001: {'Phones and Accessories': 166, 'fashion': 1}
+  9023: {'Groceries': 194, 'phones & accessories': 1}
+  9007: {'Phones and Accessories': 214, 'fashion': 1, 'PHONES AND ACCESSORIES': 1}
+  9017: {'Fashion': 181, 'PHONES AND ACCESSORIES': 1}
+  9015: {'Fashion': 161, 'phones & accessories': 2, 'Phones and accessories': 1}
+
+## product_id
+blank: 24; outside 9001-9099: 10
+distinct product_ids: 36
+
+## quantity problems
+{'<=0 (-1)': 11, '<=0 (0)': 9, '<=0 (-2)': 11}
+
+## unit_price not a plain number
+{"'1,240.00'": 8, "'N/A'": 5, "'GHS 240.00'": 6, "'null'": 9, "''": 6}
+
+## currency
+{'GHS': 4657, 'GHp': 51}
+
+## city
+{'Accra': 889, 'Cape Coast': 545, 'Tema': 501, 'Ho': 501, 'Takoradi': 483, 'Kumasi': 456, 'Lagos': 456, 'Tamale': 443, 'Sunyani': 430, 'Tema, Greater Accra': 2, 'Accra, Greater Accra': 1, 'Sunyani, Greater Accra': 1}
+
+## device
+{'android': 2346, 'ios': 802, 'mobile_web': 790, 'desktop': 770}
+
+## blanks
+session_id blank: 32; customer_id blank: 2005 (42.6%)
