@@ -1,0 +1,50 @@
+ready: limit=30.0s check=15.0s remind=900.0s clear_after=2 mail=mailpit:1025 to=oncall-analytics@kloudkart.example
+22:08:14 check: oldest waiting 0.0s, 0 file(s) waiting, state=fresh
+22:08:29 check: oldest waiting 0.0s, 0 file(s) waiting, state=fresh
+22:08:44 check: oldest waiting 5.7s, 2 file(s) waiting, state=fresh
+22:08:59 check: oldest waiting 5.6s, 2 file(s) waiting, state=fresh
+22:09:14 check: oldest waiting 5.5s, 2 file(s) waiting, state=fresh
+22:09:29 check: oldest waiting 5.4s, 2 file(s) waiting, state=fresh
+22:09:44 check: oldest waiting 20.4s, 7 file(s) waiting, state=fresh
+22:09:59 check: oldest waiting 35.5s, 12 file(s) waiting, state=fresh
+22:09:59 ALERT STALE sent: [Kloud Kart] Shopper numbers are STALE: data waiting 35 s (limit 30 s)
+22:10:14 check: oldest waiting 50.5s, 17 file(s) waiting, state=STALE
+22:10:29 check: oldest waiting 65.5s, 22 file(s) waiting, state=STALE
+22:10:44 check: oldest waiting 80.5s, 27 file(s) waiting, state=STALE
+22:10:59 check: oldest waiting 95.5s, 32 file(s) waiting, state=STALE
+22:11:14 check: oldest waiting 110.5s, 37 file(s) waiting, state=STALE
+22:11:29 check: oldest waiting 125.5s, 42 file(s) waiting, state=STALE
+22:11:44 check: oldest waiting 4.5s, 2 file(s) waiting, state=STALE
+22:11:59 check: oldest waiting 4.4s, 2 file(s) waiting, state=STALE
+22:11:59 ALERT RECOVERED sent: [Kloud Kart] Shopper numbers are fresh again
+22:12:14 check: oldest waiting 7.3s, 3 file(s) waiting, state=fresh
+22:12:29 check: oldest waiting 7.3s, 3 file(s) waiting, state=fresh
+22:12:44 check: oldest waiting 7.1s, 3 file(s) waiting, state=fresh
+22:12:59 check: oldest waiting 7.0s, 3 file(s) waiting, state=fresh
+22:13:14 check: oldest waiting 6.9s, 3 file(s) waiting, state=fresh
+22:13:29 check: oldest waiting 6.8s, 3 file(s) waiting, state=fresh
+22:13:44 check: oldest waiting 6.7s, 3 file(s) waiting, state=fresh
+22:13:59 check: oldest waiting 6.6s, 3 file(s) waiting, state=fresh
+22:14:14 check: oldest waiting 6.5s, 3 file(s) waiting, state=fresh
+22:14:29 check: oldest waiting 6.4s, 3 file(s) waiting, state=fresh
+22:14:44 check: oldest waiting 12.3s, 1 file(s) waiting, state=fresh
+22:14:59 check: oldest waiting 27.3s, 1 file(s) waiting, state=fresh
+22:15:14 check: oldest waiting 42.3s, 1 file(s) waiting, state=fresh
+22:15:14 ALERT STALE sent: [Kloud Kart] Shopper numbers are STALE: data waiting 42 s (limit 30 s)
+22:15:29 check: oldest waiting 57.4s, 1 file(s) waiting, state=STALE
+22:15:45 check: oldest waiting 72.4s, 1 file(s) waiting, state=STALE
+22:15:59 check: oldest waiting 87.4s, 1 file(s) waiting, state=STALE
+22:16:14 check: oldest waiting 102.4s, 1 file(s) waiting, state=STALE
+22:16:29 check: oldest waiting 117.4s, 1 file(s) waiting, state=STALE
+22:16:44 check: oldest waiting 132.4s, 1 file(s) waiting, state=STALE
+22:16:59 check: oldest waiting 147.4s, 1 file(s) waiting, state=STALE
+22:17:14 check: oldest waiting 162.4s, 1 file(s) waiting, state=STALE
+22:17:29 check: oldest waiting 177.5s, 1 file(s) waiting, state=STALE
+22:17:44 check: oldest waiting 192.5s, 1 file(s) waiting, state=STALE
+22:17:59 check: oldest waiting 207.5s, 1 file(s) waiting, state=STALE
+22:18:14 check: oldest waiting 222.5s, 1 file(s) waiting, state=STALE
+22:18:29 check: oldest waiting 237.5s, 1 file(s) waiting, state=STALE
+22:18:44 check: oldest waiting 252.5s, 1 file(s) waiting, state=STALE
+22:18:59 check: oldest waiting 267.5s, 1 file(s) waiting, state=STALE
+22:19:14 check: oldest waiting 282.6s, 1 file(s) waiting, state=STALE
+22:19:29 check: oldest waiting 297.6s, 1 file(s) waiting, state=STALE

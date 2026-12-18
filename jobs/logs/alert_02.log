@@ -1,0 +1,16 @@
+ready: limit=30.0s check=15.0s remind=900.0s clear_after=2 mail=mailpit:1025 to=oncall-analytics@kloudkart.example
+22:19:43 check: oldest waiting 0.0s, 0 file(s) waiting, state=fresh
+22:19:58 check: oldest waiting 0.0s, 0 file(s) waiting, state=fresh
+22:20:13 check: oldest waiting 0.0s, 0 file(s) waiting, state=fresh
+22:20:28 check: oldest waiting 0.0s, 0 file(s) waiting, state=fresh
+22:20:43 check: oldest waiting 0.0s, 0 file(s) waiting, state=fresh
+22:20:58 check: oldest waiting 0.0s, 0 file(s) waiting, state=fresh
+22:21:13 check: oldest waiting 0.0s, 0 file(s) waiting, state=fresh
+22:21:28 check: oldest waiting 0.0s, 0 file(s) waiting, state=fresh
+22:21:43 check: oldest waiting 0.0s, 0 file(s) waiting, state=fresh
+22:21:58 check: oldest waiting 0.0s, 0 file(s) waiting, state=fresh
+22:22:13 check: oldest waiting 0.0s, 0 file(s) waiting, state=fresh
+22:22:28 check: oldest waiting 0.0s, 0 file(s) waiting, state=fresh
+22:22:43 check: oldest waiting 0.0s, 0 file(s) waiting, state=fresh
+22:22:58 check: oldest waiting 0.0s, 0 file(s) waiting, state=fresh
+22:23:14 check: oldest waiting 0.0s, 0 file(s) waiting, state=fresh
