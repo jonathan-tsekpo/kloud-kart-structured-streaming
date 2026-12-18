@@ -21,7 +21,6 @@ Inbox: http://localhost:8025
 
 No password: the database is reached through the PG* environment variables;
 the mail catcher needs none.
-DRAFT (Claude, 2026-12-17) for Jonathan to run and explain.
 """
 
 from __future__ import annotations
@@ -62,7 +61,7 @@ def oldest_waiting(conn) -> tuple[float, int, dt.datetime | None]:
     for p in LANDING.glob("events_*.csv"):
         # Spark records a file's landing time to the millisecond; the file
         # system gives microseconds. Compare at Spark's precision, or the last
-        # file of a run looks "not yet loaded" for ever (false alarm, 22:15).
+        # file of a run always looks newer than anything loaded.
         ms = p.stat().st_mtime_ns // 1_000_000
         landed = dt.datetime.fromtimestamp(ms // 1000, UTC).replace(microsecond=(ms % 1000) * 1000)
         if covered is None or landed > covered:

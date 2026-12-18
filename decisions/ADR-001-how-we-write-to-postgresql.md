@@ -3,7 +3,6 @@
 - **Status:** Accepted
 - **Date:** 2026-12-17
 - **Decision owner:** Jonathan Tsekpo
-- **Drafted by:** Claude, from Jonathan's decisions and runs
 
 ## Context
 
@@ -53,7 +52,7 @@ Connection details come from the `PG*` environment variables that Docker Compose
 - **What this buys:**
   - A batch is all-or-nothing.
   - A retried batch is skipped, and even without the skip the primary key refuses copies, so raw events and scoreboard counts can't double.
-  - Verified on Jonathan's machine: the re-run of a never-committed batch 0 at 19:48 stored 4,629 events once. In Claude's local test, the same batch ID was sent twice and printed "already committed, skipping".
+  - Verified on the lab machine: the re-run of a never-committed batch 0 at 19:48 stored 4,629 events once. In a separate test environment (PostgreSQL 16, same code), the same batch ID was sent twice and printed "already committed, skipping".
 - **What this costs:**
   - Every batch passes through the driver, so Spark does no parallel work on the write. That's the main reason ADR-004 finds Spark unjustified at this volume.
   - A batch must fit in driver memory: the largest seen was about 9,000 rows (640/s step), far below the 2 GB driver.

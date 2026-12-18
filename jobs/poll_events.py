@@ -11,8 +11,6 @@ checkpoint does in the Spark design.
 Run it in the Spark container so it gets the same 2 CPUs / 4 GB:
     docker compose exec -d spark bash -c \
       "python3 /opt/kloudkart/jobs/poll_events.py > /opt/kloudkart/jobs/logs/poll.log 2>&1"
-
-DRAFT (Claude, 2026-12-17) for Jonathan to run and explain.
 """
 
 from __future__ import annotations
@@ -44,9 +42,8 @@ def main() -> None:
     while True:
         tick = time.monotonic()
         started = dt.datetime.now(UTC)
-        # a set: on the Windows shared folder a listing taken while files are
-        # being added can name the same file twice (seen in the load test as
-        # 74-424 extra rows, all caught as copies) - read each file once
+        # a set: a folder listing taken while files are being added can name
+        # the same file twice on a Windows shared folder - read each file once
         new = sorted({p for p in LANDING.glob("events_*.csv") if p.name not in done})
         if new:
             lines = []

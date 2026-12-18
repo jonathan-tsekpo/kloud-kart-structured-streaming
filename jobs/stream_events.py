@@ -16,8 +16,6 @@ duplicate check and the counting, in ONE transaction per batch:
 
 Connection details come from the PG* environment variables that
 docker-compose.yml passes in from .env. No password appears in this file.
-
-DRAFT (Claude, 2026-12-17) for Jonathan to test and explain.
 """
 
 from __future__ import annotations

@@ -28,7 +28,6 @@ can't drain) or the generator can't reach 80% of the asked rate.
 
 Results: work/load_test/results.csv (one row per step, appended).
 No password is read or printed: psql runs inside the db container.
-DRAFT (Claude, 2026-12-17) for Jonathan to run and explain.
 """
 
 from __future__ import annotations

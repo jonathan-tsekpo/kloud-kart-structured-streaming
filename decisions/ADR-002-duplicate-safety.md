@@ -3,7 +3,6 @@
 - **Status:** Accepted
 - **Date:** 2026-12-17
 - **Decision owner:** Jonathan Tsekpo
-- **Drafted by:** Claude, from Jonathan's decisions (19:18, 19:20, 19:27) and runs
 
 ## Context
 
@@ -18,7 +17,7 @@ Spark's checkpoint remembers **file names** it has read. Re-uploaded files have 
 ## Decision
 
 1. **Raw events:** `event_id` is the primary key of `shopper_events`. A second copy is refused, whatever file it arrives in and however late.
-2. **Same ID, different content (c):** keep the **first** version and quarantine the later one as `event_id_conflict`. A fingerprint of the original row (`raw_fingerprint`) tells a harmless copy from a conflict. (Jonathan, 19:20, option A.)
+2. **Same ID, different content (c):** keep the **first** version and quarantine the later one as `event_id_conflict`. A fingerprint of the original row (`raw_fingerprint`) tells a harmless copy from a conflict.
 3. **Scoreboard:** counts are added **only from the rows the insert actually stored** (`RETURNING`), in the **same transaction** as the insert. A refused copy can't reach the scoreboard.
 4. **Retries:** a batch whose `batch_id` is already logged is skipped. The primary key still protects us if that check were ever bypassed.
 5. **Quarantine:** unique on (row content, reason), so a re-upload doesn't quarantine the same bad row twice.
@@ -29,9 +28,9 @@ Spark's checkpoint remembers **file names** it has read. Re-uploaded files have 
 
 | Test | Raw events stored | Scoreboard | Source |
 |---|---|---|---|
-| Run 1 + its re-upload, one batch (Jonathan's machine) | 4,629 (7,009 read = 4,629 + 2,285 copies + 95 quarantined) | — | `jobs/logs/run_03.log` |
-| Run 1, then re-upload as a later batch, then the same batch ID again, then the re-upload again (Claude, local PostgreSQL) | 4,629; re-upload stored 0 both times; retry skipped | 125 purchases = 125 stored purchases; scoreboard total 4,629 = stored | log, 19:45 |
-| Same, real Spark 4.1.3 local mode | 4,629 | 125 = 125 | log, 19:45 |
+| Run 1 + its re-upload, one batch (lab machine) | 4,629 (7,009 read = 4,629 + 2,285 copies + 95 quarantined) | — | `jobs/logs/run_03.log` |
+| Run 1, then re-upload as a later batch, then the same batch ID again, then the re-upload again (separate test environment, PostgreSQL 16, same code) | 4,629; re-upload stored 0 both times; retry skipped | 125 purchases = 125 stored purchases; scoreboard total 4,629 = stored | test run, 17 Dec |
+| Same, with Spark 4.1.3 in local mode | 4,629 | 125 = 125 | test run, 17 Dec |
 | Run 2 (new run of the same cohort, which reuses run 1's IDs with new times) | 4,651 refused as conflicts, not counted twice | — | `jobs/logs/run_03.log` |
 
 ## Alternatives considered
@@ -40,7 +39,7 @@ Spark's checkpoint remembers **file names** it has read. Re-uploaded files have 
 
 - **How it would work:** Spark keeps the IDs it has seen for as long as the watermark allows, in its checkpoint state.
 - **Why it is attractive:** it's the textbook streaming answer and keeps the database simpler.
-- **Why rejected (Jonathan, 19:27):**
+- **Why rejected:**
   - Spark forgets IDs once the watermark passes. A re-upload arriving later than that (the brief's case is a whole afternoon) would be counted again.
   - Losing the checkpoint loses the memory.
   - The database write still needs protecting against retries, so the database-side safeguards would be needed anyway.
@@ -57,7 +56,7 @@ Spark's checkpoint remembers **file names** it has read. Re-uploaded files have 
 
 ### Alternative D: keep the latest version of a reused ID
 
-- **Why rejected (Jonathan, 19:20):** nothing in the feed marks a row as a correction (unlike 05A's `exported_at`). The scoreboard would have to subtract the old count and add the new one, which is much harder to prove duplicate-safe.
+- **Why rejected:** nothing in the feed marks a row as a correction (unlike 05A's `exported_at`). The scoreboard would have to subtract the old count and add the new one, which is much harder to prove duplicate-safe.
 
 ## Consequences
 

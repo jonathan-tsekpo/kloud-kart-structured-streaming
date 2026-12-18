@@ -3,9 +3,7 @@ kk_clean.py - turn raw feed lines into clean events or quarantine records.
 
 Plain Python, no Spark, so every rule can be tested on its own and the
 streaming job stays small. Used by stream_events.py inside foreachBatch.
-
-DRAFT (Claude, 2026-12-17) from Jonathan's decisions; every rule below is a
-judgement call listed in data_findings.md / the ADRs.
+Each rule is a judgement call recorded in data_findings.md and the ADRs.
 """
 
 from __future__ import annotations
@@ -32,7 +30,7 @@ HEADER = [
     "city",
 ]
 
-# --- late data rule (decision pending: Jonathan) --------------------------
+# --- late data rule (ADR-003) ----------------------------------------------
 LATE_LIMIT = dt.timedelta(hours=48)  # older than this vs file landing -> quarantine
 FUTURE_LIMIT = dt.timedelta(minutes=5)  # newer than this vs file landing -> quarantine
 

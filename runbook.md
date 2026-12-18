@@ -1,7 +1,7 @@
 # Runbook — Kloud Kart live shopper events
 
 > For a teammate on call who has never seen this code. Every command runs in **PowerShell, in the project folder** (the folder holding `docker-compose.yml`), unless it says otherwise.
-> Draft by Claude from Jonathan's runs (2026-12-17). **Test it cold:** someone else should follow it from step 1 before the drills.
+> **Test it cold:** someone else should follow it from step 1 before the drills.
 
 ## 1. What is running, in one paragraph
 

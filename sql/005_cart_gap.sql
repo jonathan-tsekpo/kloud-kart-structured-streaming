@@ -5,11 +5,8 @@
 --   * it fell by at least min_drop_pct (default 20%) - big enough to matter
 --   * the fall is larger than ordinary ups and downs would explain
 --     (one-sided test, z <= -1.645, about a 1-in-20 chance of being noise)
--- History of this rule (each version failed a test, see improvement.md):
---   v1 share "not bought", +15 points: 60 unbought phone carts moved it 8.5
---   v2 fall of 30%: on Jonathan's data the same 60 carts gave -29% (missed)
---      while Appliances fell -25% by chance in 2 minutes (nearly a false alarm)
---   v3 size AND noise test: flags both fakes (z -1.99, -2.49), not Appliances (z -1.48)
+-- Why both conditions: a fixed percentage alone missed a real drop and nearly
+-- flagged a chance one in testing (improvement.md).
 -- Reads only category_scoreboard (small, already duplicate-safe), so it is
 -- cheap enough to refresh every minute during a sale. Safe to re-run.
 --
@@ -18,7 +15,6 @@
 --
 -- "Now" is the newest minute on the scoreboard, so the same query works on
 -- a live feed and on a replayed or test feed.
--- DRAFT (Claude, 2026-12-18) for Jonathan to test and explain.
 
 DROP VIEW IF EXISTS cart_gap_live;
 DROP FUNCTION IF EXISTS cart_gap(int, int, numeric);

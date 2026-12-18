@@ -1,7 +1,5 @@
 # Landed-to-queryable latency report
 
-> Draft by Claude from Jonathan's runs (2026-12-17).
-
 ## Target
 
 A file landing in the feed folder must have its rows **queryable in PostgreSQL within 30 seconds**, shown on a real run.

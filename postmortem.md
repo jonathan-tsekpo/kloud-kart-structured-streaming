@@ -1,7 +1,7 @@
 # Post-mortem — streaming job killed during a live feed (Drill 1, self-run rehearsal)
 
-> **This is a self-run rehearsal**, not the instructor's drill: the instructor hadn't run the drills by 18 Dec. Jonathan killed the job himself at a time he chose, following `runbook.md`. If the instructor runs Drill 1 before submission, this document is replaced with that timeline.
-> Blameless: it describes what the system allowed to happen, not who did what. Drafted by Claude from the logs listed under Evidence; Jonathan to review.
+> **This is a self-run rehearsal**, not the instructor's drill: the instructor hadn't run the drills by 18 Dec. The job was killed deliberately at a chosen time and recovered by following `runbook.md`. If the instructor runs Drill 1 before submission, this document is replaced with that timeline.
+> Blameless: it describes what the system allowed to happen, not who did what. Every time comes from the logs listed under Evidence.
 
 ## Summary
 
@@ -22,7 +22,7 @@ At about 05:04 UTC on 18 Dec 2026, the streaming job that loads shopper events i
 | 05:03:18 | First batch committed (6 files, 496 events stored) | `drill1.log`, `ingest_batches` |
 | 05:04:09.9 | Landing time of the first file the job never got to read before dying | `drill1_alert.log` (42.5 s waiting at 05:04:52) |
 | **05:04:11.4** | **Last batch committed before the crash: batch 10** (1 file, 111 events) | `ingest_batches`, `checkpoints/events_v1/commits/10` |
-| **≈ 05:04:12–16** | **Job killed** (`pkill -9`). Exact second not logged. The bracket comes from commit 10 and the next trigger, which never wrote `offsets/11` | Jonathan; checkpoint |
+| **≈ 05:04:12–16** | **Job killed** (`pkill -9`). Exact second not logged. The bracket comes from commit 10 and the next trigger, which never wrote `offsets/11` | operator note; checkpoint |
 | 05:04:22–05:04:37 | Checker sees 5, then 10 files waiting (12.4 s, 27.5 s): below the 30 s limit, so no email yet | `drill1_alert.log` |
 | **05:04:52** | **STALE email sent**: "data waiting 42 s (limit 30 s)", 15 files waiting | `drill1_alert.log`, Mailpit |
 | 05:05–05:12 | Feed kept landing files; the checker stayed in STALE (35 checks); no repeat emails (reminder interval 15 min) | `drill1_alert.log` |

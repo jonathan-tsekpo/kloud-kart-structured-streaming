@@ -17,7 +17,6 @@ What it checks, independently of the streaming job's own bookkeeping:
             per minute and category: nothing counted twice, nothing skipped
 Prints PASS/FAIL per check and exits non-zero on any FAIL.
 No password: PG* environment variables only.
-DRAFT (Claude, 2026-12-17) for Jonathan to run and explain.
 """
 
 from __future__ import annotations

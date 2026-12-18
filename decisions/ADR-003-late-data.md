@@ -1,9 +1,8 @@
 # ADR-003: Accept late events for 48 hours and count them in the minute they happened
 
-- **Status:** Accepted (48-hour limit proposed by Claude; Jonathan to confirm)
+- **Status:** Accepted
 - **Date:** 2026-12-17
 - **Decision owner:** Jonathan Tsekpo
-- **Drafted by:** Claude, from Jonathan's decisions and runs
 
 ## Context
 

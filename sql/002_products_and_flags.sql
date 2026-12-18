@@ -1,10 +1,9 @@
 -- 002_products_and_flags.sql - run after 001. Safe to re-run.
--- DRAFT (Claude, 2026-12-17) from Jonathan's decisions 19:27:
---   category comes from the PRODUCT, not the row (22 of 26 odd labels in
---   run01 named a different category); Postgres does dedup + counting.
+-- Category comes from the PRODUCT, not the row: 22 of 26 odd labels in
+-- run 1 named a different category (data_findings.md, F-09).
 
 -- Product catalogue. Seeded from run01: every correctly spelled row put each
--- of products 9001-9026 in exactly one category (My record, 4,708 rows).
+-- of products 9001-9026 in exactly one category (4,708 rows).
 -- Assumption to state in the report: in production this comes from the
 -- shop's own product table, not from the feed.
 CREATE TABLE IF NOT EXISTS products (

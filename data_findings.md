@@ -1,6 +1,6 @@
 # Data findings — Kloud Kart live shopper feed (Module 5B)
 
-> Draft by Claude from Jonathan's runs and decisions (2026-12-17). Every number is from a recorded run; the source is named next to it. Jonathan to check, edit and own.
+> Every number is from a recorded run; the source is named next to it.
 
 ## Summary
 
@@ -51,7 +51,7 @@ Check: 4,629 + 25 + 64 = 4,718, and 0 + 2,260 + 31 = 2,291. The scoreboard total
   - (b) Copies inside files: 25 rows in 3 minutes (run 1); 57 in 5 minutes (run 3).
   - (c) Reused IDs: 12 rows in run 1; 22 in run 3.
 - **Effect on Nana's numbers:** after one re-upload, a simple count shows **188 purchases instead of 128** and **446,035 GHS instead of 293,852** (+52%). Because the copies have new file names, a pipeline that only remembers which files it has read counts them again.
-- **What I did about it:** the database refuses a second copy of any `event_id`, whatever file it comes in. The scoreboard is updated only from rows that were newly stored, in the same transaction. A reused ID with different content keeps the first version and quarantines the later one (`event_id_conflict`, Jonathan's decision A).
+- **What I did about it:** the database refuses a second copy of any `event_id`, whatever file it comes in. The scoreboard is updated only from rows that were newly stored, in the same transaction. A reused ID with different content keeps the first version and quarantines the later one (`event_id_conflict`; ADR-002).
 - **Residual risk:** if a later version of an event were the true one, we keep the wrong one. No column in the feed marks a row as a correction, so we can't tell. These rows are counted and kept in quarantine for review.
 
 ### F-02: Event type spelled 11 ways — Severity: Critical

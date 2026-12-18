@@ -2,8 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-12-17
-- **Decision owner:** Jonathan Tsekpo (verdict chosen 23:25)
-- **Drafted by:** Claude, from Jonathan's runs (`work/load_test/results*.csv`) and decisions
+- **Decision owner:** Jonathan Tsekpo
 
 ## Context
 

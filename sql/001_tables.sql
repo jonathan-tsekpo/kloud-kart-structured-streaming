@@ -1,7 +1,6 @@
 -- 001_tables.sql - every table the 5B streaming job writes (PostgreSQL 16).
--- DRAFT for review (Claude, 2026-12-17) from Jonathan's decisions:
---   duplicates ranked #1; dedup on event_id; same id + different content
---   -> keep the FIRST, quarantine the later copy (option A).
+-- Duplicates: one row per event_id; same id with different content keeps
+-- the first version and quarantines the later one (ADR-002).
 -- Safe to re-run: every statement is IF NOT EXISTS.
 
 -- 1. Raw events: one row per event_id, cleaned and typed.

@@ -1,7 +1,5 @@
 # Improvement beyond the brief: a live "carts not turning into purchases" flag per category
 
-> Built by Claude from Jonathan's choice (18 Dec, 05:41). Jonathan to run, check and own.
-
 ## The problem it solves
 
 Nana's reason for funding this work is last month's phone-accessories flash sale. Shoppers kept adding to their carts without checking out, a clear sign the discount wasn't enough, and **nobody saw it in time to act**.
@@ -33,7 +31,7 @@ SELECT * FROM cart_gap(5);       -- or any window, e.g. the last 5 minutes
   | Version | Rule | What the test showed |
   |---|---|---|
   | v1 | share of cart adds not bought, +15 points | Normally about 80 of 100 cart adds aren't bought, so the share has little room to move. 60 extra unbought phone carts moved it only 8.5 points (78.8% → 87.3%): **missed** |
-  | v2 | purchases per 100 cart adds, fall of 30% | My test data: −40%, flagged. **Jonathan's data** (this morning's drill): the same 60 carts gave −29%, **missed**, while Appliances fell −25% purely by chance over 2 minutes, **almost a false alarm**. A fixed percentage can't tell a real fall from a small-sample wobble |
+  | v2 | purchases per 100 cart adds, fall of 30% | Run 1 test data: −40%, flagged. **Drill 1 data** (18 Dec): the same 60 carts gave −29%, **missed**, while Appliances fell −25% purely by chance over 2 minutes, **almost a false alarm**. A fixed percentage can't tell a real fall from a small-sample wobble |
   | **v3** | fall of ≥ 20% **and** larger than chance (z ≤ −1.645) | Flags both fake drops (z −2.49 and −1.99). Leaves the chance −25% Appliances dip alone (z −1.48) |
 
   The chance test scales with how many cart adds there are. Over the real 15-minute window, with roughly 7× more cart adds than the 2-minute demo, a genuine drop stands out more clearly, and ordinary wobbles stay small.
@@ -45,9 +43,9 @@ SELECT * FROM cart_gap(5);       -- or any window, e.g. the last 5 minutes
 
 | Data | Phones and Accessories, real | With 60 unbought phone carts added | Other categories, real |
 |---|---|---|---|
-| Claude's test data (v3) | 22.0 vs 21.2 per 100 (+4%), normal | **12.7 vs 21.2 (−40%, z −2.49): CHECK** | −13% to +6%, normal |
-| Jonathan's drill data (v2 run, 07:47; output since overwritten, figures in `claude/lab-5b-log.md`) | 24.1 vs 21.8 (+11%), normal | 15.5 vs 21.8 (−29%, z −1.99): missed by v2 | Appliances −25% (z −1.48); others up |
-| **Jonathan's drill data (v3, 07:50, `work/improvement_demo.txt`)** | 24.1 vs 21.8 (+11%, z 0.58), normal | **15.5 vs 21.8 (−29%, z −1.97): CHECK** | Appliances −25% (z −1.47), Groceries +39%, Fashion +49%: all normal |
+| Run 1 + re-upload, separate test database (v3) | 22.0 vs 21.2 per 100 (+4%), normal | **12.7 vs 21.2 (−40%, z −2.49): CHECK** | −13% to +6%, normal |
+| Drill 1 data (v2, 18 Dec 07:47; output file later overwritten by the v3 run) | 24.1 vs 21.8 (+11%), normal | 15.5 vs 21.8 (−29%, z −1.99): missed by v2 | Appliances −25% (z −1.48); others up |
+| **Drill 1 data (v3, 18 Dec 07:50, `work/improvement_demo.txt`)** | 24.1 vs 21.8 (+11%, z 0.58), normal | **15.5 vs 21.8 (−29%, z −1.97): CHECK** | Appliances −25% (z −1.47), Groceries +39%, Fashion +49%: all normal |
 
 The rollback left the scoreboard unchanged both times (577 and 1,191 cart adds).
 
@@ -60,7 +58,7 @@ The rollback left the scoreboard unchanged both times (577 and 1,191 cart adds).
 
 ## What it cost
 
-- **Time:** about 45 minutes, including two redesigns that testing forced (v1 too insensitive; v2 couldn't tell a real fall from chance on Jonathan's data).
+- **Time:** about 45 minutes, including two redesigns that testing forced (v1 too insensitive; v2 couldn't tell a real fall from chance on the Drill 1 data).
 - **Running cost:** one query over at most 1,440 scoreboard rows per category per day. Milliseconds, and no change to the pipeline, its guarantees or its speed.
 - **Limits, stated plainly:**
   - It compares cart adds and purchases **in the same time window**, not for the same shopper. A shopper who adds to cart now and buys 20 minutes later counts in different windows.

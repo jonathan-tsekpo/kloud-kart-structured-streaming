@@ -6,7 +6,7 @@ A streaming pipeline that loads Kloud Kart's shopper-event feed (CSV files dropp
 - **Messy rows** are quarantined with a reason, never silently dropped.
 - **A freshness alert** emails the on-call inbox when data goes stale.
 
-**Tested on:** `<SHA>` — Windows 11, Docker Desktop (WSL2), Spark container pinned to 2 CPUs / 4 GiB, landing folder in a Docker volume. End-to-end smoke test: `python run_all.py` → 2-minute feed → `reconcile.py` **RESULT PASS** (18 Dec 2026, 12:17 UTC; `work/smoke_reconcile.txt`).
+**Tested on:** commit `34b8eda` — Windows 11, Docker Desktop (WSL2), Spark container pinned to 2 CPUs / 4 GiB, landing folder in a Docker volume. End-to-end smoke test: `python run_all.py` → 2-minute feed → `reconcile.py` **RESULT PASS** (18 Dec 2026, 12:17 UTC; `work/smoke_reconcile.txt`). The smoke test ran just before that commit, whose only code changes are ruff formatting and splitting one-line statements; the parsed code of every changed file was checked identical before and after.
 
 ## Deliverables
 
