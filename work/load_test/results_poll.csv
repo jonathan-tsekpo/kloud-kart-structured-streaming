@@ -1,0 +1,6 @@
+engine,measured_at_utc,spark_cpus,spark_memory,landing,asked_events_per_s,achieved_events_per_s,minutes,truth_files,truth_rows,batches,rows_read,files_read,files_per_batch_avg,latency_median_s,latency_p95_s,latency_max_s,batches_over_30s,drain_after_generator_s
+poll,2026-12-17 21:24:13,2.0,4.0 GiB,Windows shared folder (bind mount),26.0,26.0,3,60,4718,37,4718,60,1.6,3.2,4.8,4.9,0,0.6
+poll,2026-12-17 21:27:36,2.0,4.0 GiB,Windows shared folder (bind mount),160.0,160.0,3,365,28817,37,28817,365,9.9,5.2,5.4,5.6,0,4.1
+poll,2026-12-17 21:31:02,2.0,4.0 GiB,Windows shared folder (bind mount),640.0,640.0,3,1431,115263,37,115337,1431,38.7,7.3,7.8,8.3,0,4.1
+poll,2026-12-17 21:41:16,2.0,4.0 GiB,Windows shared folder (bind mount),1280.0,1280.0,3,2849,230459,27,230883,2849,105.5,9.0,25.4,28.3,0,22.5
+poll,2026-12-17 21:45:03,2.0,4.0 GiB,Windows shared folder (bind mount),2560.0,2560.0,3,5696,460856,14,461060,5696,406.9,25.5,52.0,53.8,6,29.7

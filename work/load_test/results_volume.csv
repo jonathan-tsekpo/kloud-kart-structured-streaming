@@ -1,0 +1,6 @@
+measured_at_utc,spark_cpus,spark_memory,landing,asked_events_per_s,achieved_events_per_s,minutes,truth_files,truth_rows,batches,rows_read,files_read,files_per_batch_avg,latency_median_s,latency_p95_s,latency_max_s,batches_over_30s,drain_after_generator_s
+2026-12-17 22:46:04,2.0,4.0 GiB,Docker volume resourcesmodule5b_spark_landing,26.0,26.0,3,60,4718,36,4718,60,1.7,4.1,5.3,6.7,0,0.2
+2026-12-17 22:49:31,2.0,4.0 GiB,Docker volume resourcesmodule5b_spark_landing,160.0,160.0,3,365,28817,37,28817,365,9.9,5.3,5.9,6.3,0,3.5
+2026-12-17 22:52:59,2.0,4.0 GiB,Docker volume resourcesmodule5b_spark_landing,640.0,640.0,3,1431,115263,37,115263,1431,38.7,6.3,6.6,7.5,0,6.7
+2026-12-17 22:56:31,2.0,4.0 GiB,Docker volume resourcesmodule5b_spark_landing,1280.0,1280.0,3,2849,230459,37,230459,2849,77.0,8.5,8.8,9.0,0,6.7
+2026-12-17 23:00:03,2.0,4.0 GiB,Docker volume resourcesmodule5b_spark_landing,2560.0,2560.0,3,5696,460856,21,460856,5696,271.2,7.7,59.3,66.4,4,23.4
