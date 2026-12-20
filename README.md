@@ -6,7 +6,7 @@ A streaming pipeline that loads Kloud Kart's shopper-event feed (CSV files dropp
 - **Messy rows** are quarantined with a reason, never silently dropped.
 - **A freshness alert** emails the on-call inbox when data goes stale.
 
-**Tested on:** commit `34b8eda` — Windows 11, Docker Desktop (WSL2), Spark container pinned to 2 CPUs / 4 GiB, landing folder in a Docker volume. End-to-end smoke test: `python run_all.py` → 2-minute feed → `reconcile.py` **RESULT PASS** (18 Dec 2026, 12:17 UTC; `work/smoke_reconcile.txt`). The smoke test ran just before that commit, whose only code changes are ruff formatting and splitting one-line statements; the parsed code of every changed file was checked identical before and after.
+**Tested on:** commit `cb3c081`, **fresh clone** from GitHub plus `.env` only — Windows 11, Docker Desktop (WSL2), Spark container pinned to 2 CPUs / 4 GiB, landing folder in a Docker volume. `python run_all.py` (new volumes, `sql/001`…`006`, products = 26) → 2-minute feed (40 files, 3,219 rows) → `reconcile.py` **RESULT PASS**: ROWS 3,219 = 3,219, EVENTS 3,155, SCORE and SCORE5 3,155 / purchases 91 (20 Dec 2026, 17:24 UTC; `work/clean_clone_reconcile.txt`).
 
 ## Deliverables
 
@@ -54,6 +54,7 @@ A streaming pipeline that loads Kloud Kart's shopper-event feed (CSV files dropp
 | 4 | start a feed (below) | `batch N: …` lines in `jobs/logs/run_*.log` every ~5 s |
 | 5 | `docker compose exec spark python3 /opt/kloudkart/jobs/reconcile.py` | after the feed stops: **RESULT PASS** |
 | 6 | `python run_all.py --stop` | job and checker stopped; data and checkpoint kept |
+| 7 | `docker compose --profile alerts down` | all containers stopped, **including Mailpit** (a plain `down` leaves profile services running and their ports taken); volumes kept |
 
 **Feed (step 4).** The generator writes into the landing volume from its own short-lived container, so it doesn't use the Spark container's CPUs:
 ```
