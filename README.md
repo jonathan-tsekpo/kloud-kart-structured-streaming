@@ -8,6 +8,8 @@ A streaming pipeline that loads Kloud Kart's shopper-event feed (CSV files dropp
 
 **Tested on:** commit `cb3c081`, **fresh clone** from GitHub plus `.env` only — Windows 11, Docker Desktop (WSL2), Spark container pinned to 2 CPUs / 4 GiB, landing folder in a Docker volume. `python run_all.py` (new volumes, `sql/001`…`006`, products = 26) → 2-minute feed (40 files, 3,219 rows) → `reconcile.py` **RESULT PASS**: ROWS 3,219 = 3,219, EVENTS 3,155, SCORE and SCORE5 3,155 / purchases 91 (20 Dec 2026, 17:24 UTC; `work/clean_clone_reconcile.txt`). The clean-clone run covers start-up and the live path only; rebuilding the day's history for a scoreboard change (runbook, Drill 2) was exercised in the Drill 2 rehearsal (`work/drills/drill2_notes.md`), not in the clean clone.
 
+**Later commits** (after `cb3c081`): documentation and evidence files, and on 20 Dec, after the hygiene review, three code changes: the load-test script (`work/load_test/run_load_test.py`, rewritten for robustness, same measurement), a named helper and a `ready:` line in `jobs/stream_events.py`, and a comment in `sql/006`. The clean clone was not re-run for these. They were checked with a one-step trial load test on 20 Dec 2026, 19:48 UTC: the job printed `ready:`, asked 26/s, achieved 25.3/s, 1,622 rows read = 1,622 in the answer key, p95 7.4 s, drain 4.5 s (`work/load_test/trial_20261220.csv`).
+
 ## Deliverables
 
 | Brief item | Where |
@@ -74,7 +76,15 @@ In cmd, use `"%cd%:/w"` instead of `"${PWD}:/w"`. The volume name is `<folder na
 python work/load_test/run_load_test.py --volume resourcesmodule5b_spark_landing --rates 26 160 640 1280 2560
 python work/load_test/run_load_test.py --engine poll --volume resourcesmodule5b_spark_landing --rates 26 160 640 1280 2560
 ```
-Each step resets the pipeline, runs a 3-minute feed at the asked rate, and appends one row to `work/load_test/results*.csv`. It stops at the first step where freshness breaks. Results and method: `latency_report.md`, ADR-004.
+Each step resets the pipeline, runs a 3-minute feed at the asked rate, and appends one row to a results file. It stops at the first step where freshness breaks; the last step's tables are kept for inspection (`--reset-after` empties them when every step succeeded). Output files:
+
+| Command | Results | Per step |
+|---|---|---|
+| first line (Spark job, Docker volume) | `work/load_test/results_volume.csv` | `truth/load/rate_<N>.json`, `jobs/logs/load_spark_vol_<N>.log` |
+| second line (poller, Docker volume) | `work/load_test/results_poll_volume.csv` | `truth/load/rate_<N>.json`, `jobs/logs/load_poll_vol_<N>.log` |
+| without `--volume` (bind-mounted `./landing`) | `results.csv`, `results_poll.csv` | as above, without `_vol` |
+
+`--out <file>` writes elsewhere, for a trial that must not mix with these. Results and method: `latency_report.md`, ADR-004. The published rows (17 Dec) came from the script's earlier version; the 20 Dec version measures the same way but reads the achieved rate from the answer key instead of the generator's printed text (trial run: see "Tested on").
 
 ## Evidence index
 
@@ -93,6 +103,7 @@ Which committed file backs which claim. Job logs and answer keys are git-ignored
 | `jobs/logs/drill1*.log`, `work/drills/drill1_*`, `truth/drills/drill1.json` | Drill 1 (job killed mid-feed): logs, process and database checks, reconciliation, Mailpit screenshots | `postmortem.md` |
 | `jobs/logs/run_20261220_1451.log`, `jobs/logs/drill2_restart.log`, `work/drills/drill2_*`, `truth/drills/drill2.json` | Drill 2 (scoreboard change): old-code run, restart on the same checkpoint, history rebuild, reconciliations | `work/drills/drill2_notes.md`, `runbook.md` |
 | `work/improvement_demo.txt` | The carts-not-turning-into-purchases flag on Drill 1 data | `improvement.md` |
+| `work/load_test/trial_20261220.csv`, `truth/load/trial_20261220_rate_26.json`, `jobs/logs/trial_20261220_load_spark_vol_26.log` | Trial step of the 20 Dec load-test script: ready signal, achieved rate from the answer key, rows read = answer key | this README ("Tested on") |
 | `work/smoke_reconcile.txt`, `work/clean_clone_reconcile.txt`, `work/container_versions.txt` | Reconciliations of the 18 Dec smoke test and the 20 Dec clean clone; package versions inside the containers | this README, `requirements.txt` |
 
 ## Repository map

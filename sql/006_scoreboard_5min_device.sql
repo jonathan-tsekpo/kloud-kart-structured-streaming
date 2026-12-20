@@ -24,6 +24,7 @@ TRUNCATE category_device_scoreboard_5m;
 
 INSERT INTO category_device_scoreboard_5m
        (window_start, category, device, views, cart_adds, purchases, updated_at)
+-- date_bin needs an origin to count 5-minute steps from: midnight UTC, so windows start at :00, :05, :10 ...
 SELECT date_bin('5 minutes', event_time, TIMESTAMPTZ '2000-01-01 00:00:00+00'),
        category, coalesce(device, 'unknown'),
        count(*) FILTER (WHERE event_type = 'view'),

@@ -1,0 +1,63 @@
+WARNING: Using incubator modules: jdk.incubator.vector
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+26/12/20 19:48:45 INFO SparkContext: Running Spark version 4.1.3
+26/12/20 19:48:45 INFO SparkContext: OS info Linux, 6.18.58.1-microsoft-standard-WSL2, amd64
+26/12/20 19:48:45 INFO SparkContext: Java version 17.0.19+10
+26/12/20 19:48:45 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+26/12/20 19:48:45 INFO ResourceUtils: ==============================================================
+26/12/20 19:48:45 INFO ResourceUtils: No custom resources configured for spark.driver.
+26/12/20 19:48:45 INFO ResourceUtils: ==============================================================
+26/12/20 19:48:46 INFO SparkContext: Submitted application: kloudkart-live-events
+26/12/20 19:48:46 INFO SecurityManager: Changing view acls to: spark
+26/12/20 19:48:46 INFO SecurityManager: Changing modify acls to: spark
+26/12/20 19:48:46 INFO SecurityManager: Changing view acls groups to: spark
+26/12/20 19:48:46 INFO SecurityManager: Changing modify acls groups to: spark
+26/12/20 19:48:46 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: spark groups with view permissions: EMPTY; users with modify permissions: spark; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/20 19:48:46 INFO Utils: Successfully started service 'sparkDriver' on port 46697.
+26/12/20 19:48:46 INFO SparkEnv: Registering MapOutputTracker
+26/12/20 19:48:46 INFO SparkEnv: Registering BlockManagerMaster
+26/12/20 19:48:46 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information
+26/12/20 19:48:46 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up
+26/12/20 19:48:46 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/12/20 19:48:46 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-930619fd-b3b4-4718-9a8f-0e8dfe69249f
+26/12/20 19:48:46 INFO SparkEnv: Registering OutputCommitCoordinator
+26/12/20 19:48:47 INFO JettyUtils: Start Jetty 0.0.0.0:4040 for SparkUI
+26/12/20 19:48:47 INFO Utils: Successfully started service 'SparkUI' on port 4040.
+26/12/20 19:48:47 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(cores -> name: cores, amount: 1, script: , vendor: , memory -> name: memory, amount: 1024, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0)
+26/12/20 19:48:47 INFO ResourceProfile: Limiting resource is cpu
+26/12/20 19:48:47 INFO ResourceProfileManager: Added ResourceProfile id: 0
+26/12/20 19:48:47 INFO SecurityManager: Changing view acls to: spark
+26/12/20 19:48:47 INFO SecurityManager: Changing modify acls to: spark
+26/12/20 19:48:47 INFO SecurityManager: Changing view acls groups to: spark
+26/12/20 19:48:47 INFO SecurityManager: Changing modify acls groups to: spark
+26/12/20 19:48:47 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: spark groups with view permissions: EMPTY; users with modify permissions: spark; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/20 19:48:47 INFO Executor: Starting executor ID driver on host 634af5fb6c27
+26/12/20 19:48:47 INFO Executor: OS info Linux, 6.18.58.1-microsoft-standard-WSL2, amd64
+26/12/20 19:48:47 INFO Executor: Java version 17.0.19+10
+26/12/20 19:48:47 INFO Executor: Starting executor with user classpath (userClassPathFirst = false): ''
+26/12/20 19:48:47 INFO Executor: Created or updated repl class loader org.apache.spark.util.MutableURLClassLoader@3424743f for default.
+26/12/20 19:48:47 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 39411.
+26/12/20 19:48:47 INFO NettyBlockTransferService: Server created on 634af5fb6c27:39411
+26/12/20 19:48:47 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+26/12/20 19:48:47 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, 634af5fb6c27, 39411, None)
+26/12/20 19:48:47 INFO BlockManagerMasterEndpoint: Registering block manager 634af5fb6c27:39411 with 1048.8 MiB RAM, BlockManagerId(driver, 634af5fb6c27, 39411, None)
+26/12/20 19:48:47 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, 634af5fb6c27, 39411, None)
+26/12/20 19:48:47 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, 634af5fb6c27, 39411, None)
+landing=/opt/kloudkart/landing checkpoint=/opt/kloudkart/checkpoints/events_v1 trigger=5 seconds products=26
+26/12/20 19:48:54 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+ready: first trigger done (query kloudkart_events)
+batch 0: files=1 rows=106 inserted=106 duplicates=0 quarantined=0 (conflicts 0) reasons={} worst landed->queryable=5.7s
+26/12/20 19:49:05 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 5180 milliseconds
+batch 1: files=1 rows=95 inserted=94 duplicates=0 quarantined=1 (conflicts 0) reasons={'bad_quantity': 1} worst landed->queryable=4.3s
+batch 2: files=2 rows=143 inserted=143 duplicates=0 quarantined=0 (conflicts 0) reasons={} worst landed->queryable=5.2s
+batch 3: files=2 rows=157 inserted=153 duplicates=2 quarantined=2 (conflicts 0) reasons={'bad_quantity': 2} worst landed->queryable=4.8s
+batch 4: files=1 rows=53 inserted=52 duplicates=0 quarantined=1 (conflicts 0) reasons={'bad_quantity': 1} worst landed->queryable=3.6s
+batch 5: files=2 rows=195 inserted=190 duplicates=3 quarantined=2 (conflicts 1) reasons={'short_row': 1, 'event_id_conflict': 1} worst landed->queryable=6.6s
+batch 6: files=1 rows=102 inserted=102 duplicates=0 quarantined=0 (conflicts 0) reasons={} worst landed->queryable=4.0s
+batch 7: files=3 rows=133 inserted=127 duplicates=0 quarantined=6 (conflicts 3) reasons={'short_row': 2, 'bad_quantity': 1, 'event_id_conflict': 3} worst landed->queryable=4.9s
+batch 8: files=1 rows=96 inserted=94 duplicates=0 quarantined=2 (conflicts 0) reasons={'bad_quantity': 1, 'short_row': 1} worst landed->queryable=4.9s
+26/12/20 19:49:47 WARN FileStreamSourceLog: Compacting took 2237 ms for compact batch 9
+batch 9: files=2 rows=216 inserted=209 duplicates=1 quarantined=6 (conflicts 0) reasons={'bad_event_time': 1, 'bad_quantity': 4, 'short_row': 1} worst landed->queryable=8.5s
+batch 10: files=1 rows=118 inserted=118 duplicates=0 quarantined=0 (conflicts 0) reasons={} worst landed->queryable=2.8s
+batch 11: files=1 rows=66 inserted=66 duplicates=0 quarantined=0 (conflicts 0) reasons={} worst landed->queryable=3.2s
+batch 12: files=2 rows=142 inserted=138 duplicates=0 quarantined=4 (conflicts 0) reasons={'short_row': 1, 'bad_quantity': 3} worst landed->queryable=5.9s

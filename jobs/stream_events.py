@@ -45,10 +45,15 @@ time.tzset()
 PRODUCTS: dict[int, str] = {}
 
 
+def _as_utc(ts: dt.datetime) -> dt.datetime:
+    """Spark hands back naive timestamps in the session time zone, which is UTC here: label them so."""
+    return ts.replace(tzinfo=UTC) if ts.tzinfo is None else ts
+
+
 def write_batch(df, batch_id: int) -> None:
     started = dt.datetime.now(UTC)
     rows = df.select("value", "f", "m").collect()
-    lines = [(r.value, r.f, r.m.replace(tzinfo=UTC) if r.m.tzinfo is None else r.m) for r in rows]
+    lines = [(r.value, r.f, _as_utc(r.m)) for r in rows]
     kk_sink.write_lines(lines, batch_id, PRODUCTS, started)
 
 
@@ -83,6 +88,11 @@ def main() -> None:
         .trigger(processingTime=TRIGGER)
         .start()
     )
+    # Spark reports progress once the first trigger has run (with no files, within ~10 s): from then
+    # on a new file is picked up at the next trigger. The load test waits for this line.
+    while query.isActive and query.lastProgress is None:
+        time.sleep(0.5)
+    print(f"ready: first trigger done (query {query.name})", flush=True)
     query.awaitTermination()
 
 
