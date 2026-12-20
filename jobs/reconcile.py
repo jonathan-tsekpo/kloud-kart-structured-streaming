@@ -15,6 +15,7 @@ What it checks, independently of the streaming job's own bookkeeping:
             ids it expects with the ids stored: none missing, none extra
   3. SCORE  the scoreboard equals a fresh count of the stored events,
             per minute and category: nothing counted twice, nothing skipped
+  4. SCORE5 the same for the 5-minute x device scoreboard (sql/006), if present
 Prints PASS/FAIL per check and exits non-zero on any FAIL.
 No password: PG* environment variables only.
 """
@@ -69,6 +70,25 @@ def main() -> int:
             WHERE coalesce(f.v,0) <> coalesce(s.views,0)
                OR coalesce(f.c,0) <> coalesce(s.cart_adds,0)
                OR coalesce(f.p,0) <> coalesce(s.purchases,0)""").fetchone()[0]
+        has_5m = c.execute("SELECT to_regclass('category_device_scoreboard_5m') IS NOT NULL").fetchone()[0]
+        score5 = None
+        if has_5m:
+            score5 = c.execute("""
+                WITH fresh AS (
+                  SELECT date_bin('5 minutes', event_time, TIMESTAMPTZ '2000-01-01 00:00:00+00') AS w,
+                         category, coalesce(device, 'unknown') AS dev,
+                         count(*) FILTER (WHERE event_type='view')        AS v,
+                         count(*) FILTER (WHERE event_type='add_to_cart') AS c,
+                         count(*) FILTER (WHERE event_type='purchase')    AS p
+                  FROM shopper_events GROUP BY 1, 2, 3)
+                SELECT count(*) FILTER (WHERE coalesce(f.v,0) <> coalesce(d.views,0)
+                                           OR coalesce(f.c,0) <> coalesce(d.cart_adds,0)
+                                           OR coalesce(f.p,0) <> coalesce(d.purchases,0)),
+                       coalesce(sum(d.views + d.cart_adds + d.purchases), 0),
+                       coalesce(sum(d.purchases), 0)
+                FROM fresh f
+                FULL JOIN category_device_scoreboard_5m d
+                  ON d.window_start = f.w AND d.category = f.category AND d.device = f.dev""").fetchone()
         totals = c.execute("""SELECT (SELECT count(*) FROM shopper_events),
                                      (SELECT count(*) FROM shopper_events WHERE event_type='purchase'),
                                      (SELECT coalesce(sum(views+cart_adds+purchases),0) FROM category_scoreboard),
@@ -111,6 +131,18 @@ def main() -> int:
             f"SCORE  FAIL  {score_diff} minute/category cells differ; scoreboard {totals[2]} "
             f"vs events {totals[0]}; purchases {totals[3]} vs {totals[1]}"
         )
+    if score5 is not None:
+        if score5[0] == 0 and score5[1] == totals[0]:
+            print(
+                f"SCORE5 PASS  5-min x device scoreboard {score5[1]} = stored events {totals[0]}; "
+                f"purchases {score5[2]} = {totals[1]}"
+            )
+        else:
+            fails += 1
+            print(
+                f"SCORE5 FAIL  {score5[0]} window/category/device cells differ; "
+                f"scoreboard {score5[1]} vs events {totals[0]}"
+            )
     print(
         f"(quarantine holds {totals[4]} rows; fresh re-clean puts {len(res.quarantine)} "
         f"lines there, copies included)"

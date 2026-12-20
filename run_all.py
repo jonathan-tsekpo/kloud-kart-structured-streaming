@@ -36,6 +36,7 @@ SQL_FILES = [
     "sql/003_processed_files.sql",
     "sql/004_freshness_alerts.sql",
     "sql/005_cart_gap.sql",
+    "sql/006_scoreboard_5min_device.sql",
 ]
 PSQL = [
     "docker",

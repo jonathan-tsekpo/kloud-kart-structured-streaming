@@ -10,7 +10,8 @@ One transaction per batch:
   2. INSERT events ON CONFLICT (event_id) DO NOTHING RETURNING the new ones
   3. rows the key refused: same fingerprint = harmless copy;
      different fingerprint = event_id_conflict -> quarantine (decision A)
-  4. scoreboard += counts of the rows returned in step 2 only
+  4. both scoreboards (per minute; per 5 minutes x device) += counts of
+     the rows returned in step 2 only, in the same statement
   5. quarantine rows, (extra), batch log row, COMMIT
 Connection details come from the PG* environment variables. No password here.
 """
@@ -85,20 +86,34 @@ def write_lines(lines, batch_id: int, products: dict[int, str], started: dt.date
             WITH ins AS (
               INSERT INTO shopper_events SELECT * FROM b
               ON CONFLICT (event_id) DO NOTHING
-              RETURNING event_time, category, event_type)
-            INSERT INTO category_scoreboard AS s
-                   (minute_start, category, views, cart_adds, purchases, updated_at)
-            SELECT date_trunc('minute', event_time), category,
+              RETURNING event_time, category, event_type, device),
+            per_minute AS (
+              INSERT INTO category_scoreboard AS s
+                     (minute_start, category, views, cart_adds, purchases, updated_at)
+              SELECT date_trunc('minute', event_time), category,
+                     count(*) FILTER (WHERE event_type = 'view'),
+                     count(*) FILTER (WHERE event_type = 'add_to_cart'),
+                     count(*) FILTER (WHERE event_type = 'purchase'), %(now)s
+              FROM ins GROUP BY 1, 2
+              ON CONFLICT (minute_start, category) DO UPDATE SET
+                  views = s.views + EXCLUDED.views,
+                  cart_adds = s.cart_adds + EXCLUDED.cart_adds,
+                  purchases = s.purchases + EXCLUDED.purchases,
+                  updated_at = EXCLUDED.updated_at)
+            INSERT INTO category_device_scoreboard_5m AS d
+                   (window_start, category, device, views, cart_adds, purchases, updated_at)
+            SELECT date_bin('5 minutes', event_time, TIMESTAMPTZ '2000-01-01 00:00:00+00'),
+                   category, coalesce(device, 'unknown'),
                    count(*) FILTER (WHERE event_type = 'view'),
                    count(*) FILTER (WHERE event_type = 'add_to_cart'),
-                   count(*) FILTER (WHERE event_type = 'purchase'), %s
-            FROM ins GROUP BY 1, 2
-            ON CONFLICT (minute_start, category) DO UPDATE SET
-                views = s.views + EXCLUDED.views,
-                cart_adds = s.cart_adds + EXCLUDED.cart_adds,
-                purchases = s.purchases + EXCLUDED.purchases,
+                   count(*) FILTER (WHERE event_type = 'purchase'), %(now)s
+            FROM ins GROUP BY 1, 2, 3
+            ON CONFLICT (window_start, category, device) DO UPDATE SET
+                views = d.views + EXCLUDED.views,
+                cart_adds = d.cart_adds + EXCLUDED.cart_adds,
+                purchases = d.purchases + EXCLUDED.purchases,
                 updated_at = EXCLUDED.updated_at""",
-            (now,),
+            {"now": now},
         )
 
         cur.execute(
