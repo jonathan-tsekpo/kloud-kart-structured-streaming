@@ -6,7 +6,7 @@ A streaming pipeline that loads Kloud Kart's shopper-event feed (CSV files dropp
 - **Messy rows** are quarantined with a reason, never silently dropped.
 - **A freshness alert** emails the on-call inbox when data goes stale.
 
-**Tested on:** commit `cb3c081`, **fresh clone** from GitHub plus `.env` only — Windows 11, Docker Desktop (WSL2), Spark container pinned to 2 CPUs / 4 GiB, landing folder in a Docker volume. `python run_all.py` (new volumes, `sql/001`…`006`, products = 26) → 2-minute feed (40 files, 3,219 rows) → `reconcile.py` **RESULT PASS**: ROWS 3,219 = 3,219, EVENTS 3,155, SCORE and SCORE5 3,155 / purchases 91 (20 Dec 2026, 17:24 UTC; `work/clean_clone_reconcile.txt`).
+**Tested on:** commit `cb3c081`, **fresh clone** from GitHub plus `.env` only — Windows 11, Docker Desktop (WSL2), Spark container pinned to 2 CPUs / 4 GiB, landing folder in a Docker volume. `python run_all.py` (new volumes, `sql/001`…`006`, products = 26) → 2-minute feed (40 files, 3,219 rows) → `reconcile.py` **RESULT PASS**: ROWS 3,219 = 3,219, EVENTS 3,155, SCORE and SCORE5 3,155 / purchases 91 (20 Dec 2026, 17:24 UTC; `work/clean_clone_reconcile.txt`). The clean-clone run covers start-up and the live path only; rebuilding the day's history for a scoreboard change (runbook, Drill 2) was exercised in the Drill 2 rehearsal (`work/drills/drill2_notes.md`), not in the clean clone.
 
 ## Deliverables
 
@@ -76,6 +76,25 @@ python work/load_test/run_load_test.py --engine poll --volume resourcesmodule5b_
 ```
 Each step resets the pipeline, runs a 3-minute feed at the asked rate, and appends one row to `work/load_test/results*.csv`. It stops at the first step where freshness breaks. Results and method: `latency_report.md`, ADR-004.
 
+## Evidence index
+
+Which committed file backs which claim. Job logs and answer keys are git-ignored by default
+(`.gitignore`); the ones below were added on purpose because a document cites them.
+
+| File | What it shows | Cited in |
+|---|---|---|
+| `jobs/logs/run_03.log` | Run 1 plus its re-upload in one batch (copies counted once), then run 2 refused as conflicts | `data_findings.md`, ADR-002 |
+| `jobs/logs/run_04.log`, `truth/dev/run03.json` | Clean run 3: 5 minutes, 100 files, 7,896 rows; freshness 5.8 s median | `data_findings.md`, `latency_report.md` |
+| `jobs/logs/run_05.log`, `jobs/logs/alert.log`, `truth/dev/run04.json` | Alert demo: job paused about 2 minutes on purpose. The `ERROR` and exception lines at 22:11:25 in `run_05.log` are Spark's heartbeat timeout (120 s) during that pause; the job resumed and batch 11 shows the 124.5 s delay. `alert.log` shows stale, reminder and recovered | `latency_report.md`, `runbook.md` |
+| `jobs/logs/alert_02.log` | The checker after the timestamp-precision fix: 10 checks, 0 files waiting | `latency_report.md` |
+| `jobs/logs/folder_3000.log`; `jobs/logs/volume_3000.log`, `truth/dev/run06.json` | Feed with 3,000 files already present: shared folder (fails, ≥ 25 s listing per cycle) vs Docker volume (5.3 s worst) | `latency_report.md`, ADR-004 |
+| `truth/dev/run01.json`, `work/diagnosis/out/run01_profile.txt` | Run 1 answer key and the feed profile behind the findings | `data_findings.md` |
+| `work/load_test/results*.csv`, `truth/load/rate_*.json` | Load test per rate (shared folder and volume, Spark job and poller) and the generator's answer key per rate | `latency_report.md`, ADR-004 |
+| `jobs/logs/drill1*.log`, `work/drills/drill1_*`, `truth/drills/drill1.json` | Drill 1 (job killed mid-feed): logs, process and database checks, reconciliation, Mailpit screenshots | `postmortem.md` |
+| `jobs/logs/run_20261220_1451.log`, `jobs/logs/drill2_restart.log`, `work/drills/drill2_*`, `truth/drills/drill2.json` | Drill 2 (scoreboard change): old-code run, restart on the same checkpoint, history rebuild, reconciliations | `work/drills/drill2_notes.md`, `runbook.md` |
+| `work/improvement_demo.txt` | The carts-not-turning-into-purchases flag on Drill 1 data | `improvement.md` |
+| `work/smoke_reconcile.txt`, `work/clean_clone_reconcile.txt`, `work/container_versions.txt` | Reconciliations of the 18 Dec smoke test and the 20 Dec clean clone; package versions inside the containers | this README, `requirements.txt` |
+
 ## Repository map
 
 ```
@@ -83,7 +102,7 @@ jobs/            stream_events.py (Spark job) · kk_clean.py (cleaning rules) ·
                  poll_events.py (plain-Python comparison) · freshness_alert.py · reconcile.py
 sql/             001–004 tables · 005 cart-gap improvement · 006 5-minute × device scoreboard (Drill 2) · demo_cart_gap.sql
 decisions/       ADR-001 … ADR-004
-work/            diagnosis/ (feed profile) · load_test/ (script + results) · drills/ (Drill 1 evidence)
+work/            diagnosis/ (feed profile) · load_test/ (script + results) · drills/ (Drill 1 and Drill 2 evidence)
 truth/           generator answer keys used for reconciliation
 jobs/logs/       selected run logs kept as evidence (others are git-ignored)
 ```

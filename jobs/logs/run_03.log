@@ -1,0 +1,142 @@
+WARNING: Using incubator modules: jdk.incubator.vector
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+26/12/17 19:48:23 INFO SparkContext: Running Spark version 4.1.3
+26/12/17 19:48:23 INFO SparkContext: OS info Linux, 6.18.58.1-microsoft-standard-WSL2, amd64
+26/12/17 19:48:23 INFO SparkContext: Java version 17.0.19+10
+26/12/17 19:48:23 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+26/12/17 19:48:23 INFO ResourceUtils: ==============================================================
+26/12/17 19:48:23 INFO ResourceUtils: No custom resources configured for spark.driver.
+26/12/17 19:48:24 INFO ResourceUtils: ==============================================================
+26/12/17 19:48:24 INFO SparkContext: Submitted application: kloudkart-live-events
+26/12/17 19:48:24 INFO SecurityManager: Changing view acls to: spark
+26/12/17 19:48:24 INFO SecurityManager: Changing modify acls to: spark
+26/12/17 19:48:24 INFO SecurityManager: Changing view acls groups to: spark
+26/12/17 19:48:24 INFO SecurityManager: Changing modify acls groups to: spark
+26/12/17 19:48:24 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: spark groups with view permissions: EMPTY; users with modify permissions: spark; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/17 19:48:24 INFO Utils: Successfully started service 'sparkDriver' on port 32837.
+26/12/17 19:48:24 INFO SparkEnv: Registering MapOutputTracker
+26/12/17 19:48:24 INFO SparkEnv: Registering BlockManagerMaster
+26/12/17 19:48:24 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information
+26/12/17 19:48:24 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up
+26/12/17 19:48:24 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/12/17 19:48:25 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-00950d05-0415-4bd0-afb2-20ca3e6c2553
+26/12/17 19:48:25 INFO SparkEnv: Registering OutputCommitCoordinator
+26/12/17 19:48:25 INFO JettyUtils: Start Jetty 0.0.0.0:4040 for SparkUI
+26/12/17 19:48:25 INFO Utils: Successfully started service 'SparkUI' on port 4040.
+26/12/17 19:48:26 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(cores -> name: cores, amount: 1, script: , vendor: , memory -> name: memory, amount: 1024, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0)
+26/12/17 19:48:26 INFO ResourceProfile: Limiting resource is cpu
+26/12/17 19:48:26 INFO ResourceProfileManager: Added ResourceProfile id: 0
+26/12/17 19:48:26 INFO SecurityManager: Changing view acls to: spark
+26/12/17 19:48:26 INFO SecurityManager: Changing modify acls to: spark
+26/12/17 19:48:26 INFO SecurityManager: Changing view acls groups to: spark
+26/12/17 19:48:26 INFO SecurityManager: Changing modify acls groups to: spark
+26/12/17 19:48:26 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: spark groups with view permissions: EMPTY; users with modify permissions: spark; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/17 19:48:26 INFO Executor: Starting executor ID driver on host 05d72667319d
+26/12/17 19:48:26 INFO Executor: OS info Linux, 6.18.58.1-microsoft-standard-WSL2, amd64
+26/12/17 19:48:26 INFO Executor: Java version 17.0.19+10
+26/12/17 19:48:26 INFO Executor: Starting executor with user classpath (userClassPathFirst = false): ''
+26/12/17 19:48:26 INFO Executor: Created or updated repl class loader org.apache.spark.util.MutableURLClassLoader@48abf940 for default.
+26/12/17 19:48:26 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 34925.
+26/12/17 19:48:26 INFO NettyBlockTransferService: Server created on 05d72667319d:34925
+26/12/17 19:48:26 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+26/12/17 19:48:26 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, 05d72667319d, 34925, None)
+26/12/17 19:48:26 INFO BlockManagerMasterEndpoint: Registering block manager 05d72667319d:34925 with 1048.8 MiB RAM, BlockManagerId(driver, 05d72667319d, 34925, None)
+26/12/17 19:48:26 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, 05d72667319d, 34925, None)
+26/12/17 19:48:26 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, 05d72667319d, 34925, None)
+landing=/opt/kloudkart/landing checkpoint=/opt/kloudkart/checkpoints/events_v1 trigger=5 seconds products=26
+26/12/17 19:48:34 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+batch 0: files=90 rows=7009 inserted=4629 duplicates=2285 quarantined=95 (conflicts 17) reasons={'bad_quantity': 47, 'short_row': 12, 'event_id_conflict': 17, 'bad_event_time': 19} worst landed->queryable=19630.7s
+26/12/17 19:48:49 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 13182 milliseconds
+batch 1: files=2 rows=201 inserted=0 duplicates=0 quarantined=201 (conflicts 200) reasons={'bad_quantity': 1, 'event_id_conflict': 200} worst landed->queryable=6.7s
+batch 2: files=1 rows=62 inserted=0 duplicates=0 quarantined=62 (conflicts 62) reasons={'event_id_conflict': 62} worst landed->queryable=6.4s
+batch 3: files=2 rows=151 inserted=0 duplicates=2 quarantined=149 (conflicts 149) reasons={'event_id_conflict': 149} worst landed->queryable=7.6s
+batch 4: files=2 rows=140 inserted=0 duplicates=0 quarantined=140 (conflicts 137) reasons={'bad_quantity': 3, 'event_id_conflict': 137} worst landed->queryable=6.9s
+batch 5: files=1 rows=83 inserted=0 duplicates=3 quarantined=80 (conflicts 79) reasons={'short_row': 1, 'event_id_conflict': 79} worst landed->queryable=5.5s
+batch 6: files=2 rows=214 inserted=0 duplicates=0 quarantined=214 (conflicts 214) reasons={'event_id_conflict': 214} worst landed->queryable=7.5s
+batch 7: files=2 rows=86 inserted=0 duplicates=0 quarantined=86 (conflicts 84) reasons={'short_row': 2, 'event_id_conflict': 84} worst landed->queryable=6.4s
+batch 8: files=1 rows=47 inserted=0 duplicates=0 quarantined=47 (conflicts 46) reasons={'bad_quantity': 1, 'event_id_conflict': 46} worst landed->queryable=5.3s
+batch 9: files=2 rows=208 inserted=0 duplicates=1 quarantined=207 (conflicts 203) reasons={'bad_quantity': 2, 'short_row': 1, 'bad_event_time': 1, 'event_id_conflict': 203} worst landed->queryable=8.0s
+batch 10: files=2 rows=222 inserted=0 duplicates=0 quarantined=222 (conflicts 218) reasons={'bad_quantity': 3, 'short_row': 1, 'event_id_conflict': 218} worst landed->queryable=6.6s
+batch 11: files=1 rows=66 inserted=0 duplicates=0 quarantined=66 (conflicts 66) reasons={'event_id_conflict': 66} worst landed->queryable=5.1s
+batch 12: files=2 rows=142 inserted=0 duplicates=0 quarantined=142 (conflicts 138) reasons={'short_row': 1, 'bad_quantity': 3, 'event_id_conflict': 138} worst landed->queryable=7.2s
+batch 13: files=2 rows=82 inserted=0 duplicates=0 quarantined=82 (conflicts 82) reasons={'event_id_conflict': 82} worst landed->queryable=5.8s
+batch 14: files=1 rows=115 inserted=0 duplicates=4 quarantined=111 (conflicts 111) reasons={'event_id_conflict': 111} worst landed->queryable=5.4s
+batch 15: files=2 rows=152 inserted=0 duplicates=2 quarantined=150 (conflicts 147) reasons={'bad_quantity': 2, 'short_row': 1, 'event_id_conflict': 147} worst landed->queryable=7.0s
+batch 16: files=2 rows=168 inserted=0 duplicates=3 quarantined=165 (conflicts 165) reasons={'event_id_conflict': 165} worst landed->queryable=7.1s
+batch 17: files=1 rows=77 inserted=0 duplicates=0 quarantined=77 (conflicts 75) reasons={'bad_event_time': 2, 'event_id_conflict': 75} worst landed->queryable=4.9s
+batch 18: files=2 rows=211 inserted=0 duplicates=6 quarantined=205 (conflicts 204) reasons={'short_row': 1, 'event_id_conflict': 204} worst landed->queryable=7.1s
+batch 19: files=2 rows=206 inserted=0 duplicates=0 quarantined=206 (conflicts 203) reasons={'bad_quantity': 3, 'event_id_conflict': 203} worst landed->queryable=6.4s
+batch 20: files=1 rows=104 inserted=0 duplicates=0 quarantined=104 (conflicts 102) reasons={'bad_quantity': 1, 'bad_event_time': 1, 'event_id_conflict': 102} worst landed->queryable=5.0s
+batch 21: files=2 rows=112 inserted=0 duplicates=0 quarantined=112 (conflicts 112) reasons={'event_id_conflict': 112} worst landed->queryable=6.8s
+batch 22: files=2 rows=141 inserted=0 duplicates=0 quarantined=141 (conflicts 138) reasons={'bad_quantity': 3, 'event_id_conflict': 138} worst landed->queryable=5.8s
+batch 23: files=1 rows=70 inserted=0 duplicates=0 quarantined=70 (conflicts 70) reasons={'event_id_conflict': 70} worst landed->queryable=4.9s
+batch 24: files=2 rows=159 inserted=0 duplicates=0 quarantined=159 (conflicts 157) reasons={'short_row': 1, 'bad_quantity': 1, 'event_id_conflict': 157} worst landed->queryable=7.2s
+batch 25: files=1 rows=61 inserted=0 duplicates=0 quarantined=61 (conflicts 60) reasons={'bad_event_time': 1, 'event_id_conflict': 60} worst landed->queryable=5.7s
+batch 26: files=2 rows=194 inserted=0 duplicates=0 quarantined=194 (conflicts 194) reasons={'event_id_conflict': 194} worst landed->queryable=8.0s
+batch 27: files=2 rows=89 inserted=0 duplicates=0 quarantined=89 (conflicts 89) reasons={'event_id_conflict': 89} worst landed->queryable=6.7s
+batch 28: files=1 rows=86 inserted=0 duplicates=0 quarantined=86 (conflicts 85) reasons={'bad_event_time': 1, 'event_id_conflict': 85} worst landed->queryable=5.8s
+batch 29: files=2 rows=169 inserted=0 duplicates=0 quarantined=169 (conflicts 167) reasons={'bad_event_time': 2, 'event_id_conflict': 167} worst landed->queryable=8.3s
+batch 30: files=2 rows=174 inserted=0 duplicates=0 quarantined=174 (conflicts 170) reasons={'bad_event_time': 2, 'bad_quantity': 2, 'event_id_conflict': 170} worst landed->queryable=7.0s
+batch 31: files=1 rows=86 inserted=0 duplicates=0 quarantined=86 (conflicts 85) reasons={'bad_quantity': 1, 'event_id_conflict': 85} worst landed->queryable=5.9s
+batch 32: files=2 rows=147 inserted=0 duplicates=0 quarantined=147 (conflicts 146) reasons={'bad_quantity': 1, 'event_id_conflict': 146} worst landed->queryable=8.0s
+batch 33: files=2 rows=97 inserted=0 duplicates=4 quarantined=93 (conflicts 93) reasons={'event_id_conflict': 93} worst landed->queryable=6.7s
+batch 34: files=1 rows=98 inserted=0 duplicates=0 quarantined=98 (conflicts 96) reasons={'bad_quantity': 1, 'short_row': 1, 'event_id_conflict': 96} worst landed->queryable=5.9s
+batch 35: files=2 rows=192 inserted=0 duplicates=0 quarantined=192 (conflicts 191) reasons={'bad_quantity': 1, 'event_id_conflict': 191} worst landed->queryable=7.8s
+batch 36: files=2 rows=106 inserted=0 duplicates=0 quarantined=106 (conflicts 102) reasons={'bad_quantity': 2, 'bad_event_time': 2, 'event_id_conflict': 102} worst landed->queryable=6.9s
+batch 37: files=1 rows=119 inserted=117 duplicates=0 quarantined=2 (conflicts 1) reasons={'bad_quantity': 1, 'event_id_conflict': 1} worst landed->queryable=5.7s
+batch 38: files=2 rows=165 inserted=162 duplicates=0 quarantined=3 (conflicts 1) reasons={'bad_quantity': 1, 'bad_event_time': 1, 'event_id_conflict': 1} worst landed->queryable=7.6s
+batch 39: files=2 rows=231 inserted=223 duplicates=3 quarantined=5 (conflicts 2) reasons={'bad_event_time': 1, 'bad_quantity': 2, 'event_id_conflict': 2} worst landed->queryable=6.7s
+batch 40: files=1 rows=91 inserted=86 duplicates=3 quarantined=2 (conflicts 2) reasons={'event_id_conflict': 2} worst landed->queryable=5.5s
+batch 41: files=2 rows=155 inserted=153 duplicates=0 quarantined=2 (conflicts 0) reasons={'short_row': 2} worst landed->queryable=7.3s
+26/12/17 19:55:52 WARN FileStreamSource: Listed 160 file(s) in 2093 ms
+batch 42: files=2 rows=124 inserted=122 duplicates=1 quarantined=1 (conflicts 0) reasons={'short_row': 1} worst landed->queryable=6.9s
+batch 43: files=1 rows=65 inserted=64 duplicates=0 quarantined=1 (conflicts 0) reasons={'bad_event_time': 1} worst landed->queryable=5.5s
+batch 44: files=2 rows=99 inserted=99 duplicates=0 quarantined=0 (conflicts 0) reasons={} worst landed->queryable=7.5s
+26/12/17 19:56:07 WARN FileStreamSource: Listed 165 file(s) in 2269 ms
+batch 45: files=2 rows=124 inserted=124 duplicates=0 quarantined=0 (conflicts 0) reasons={} worst landed->queryable=7.1s
+batch 46: files=1 rows=116 inserted=112 duplicates=0 quarantined=4 (conflicts 0) reasons={'bad_event_time': 2, 'short_row': 1, 'bad_quantity': 1} worst landed->queryable=5.8s
+batch 47: files=2 rows=146 inserted=137 duplicates=6 quarantined=3 (conflicts 0) reasons={'short_row': 3} worst landed->queryable=7.1s
+batch 48: files=2 rows=196 inserted=195 duplicates=0 quarantined=1 (conflicts 0) reasons={'bad_quantity': 1} worst landed->queryable=6.5s
+batch 49: files=1 rows=88 inserted=88 duplicates=0 quarantined=0 (conflicts 0) reasons={} worst landed->queryable=5.5s
+26/12/17 19:56:32 WARN FileStreamSource: Listed 173 file(s) in 2065 ms
+batch 50: files=2 rows=197 inserted=191 duplicates=4 quarantined=2 (conflicts 1) reasons={'bad_quantity': 1, 'event_id_conflict': 1} worst landed->queryable=7.8s
+batch 51: files=2 rows=115 inserted=110 duplicates=4 quarantined=1 (conflicts 0) reasons={'bad_event_time': 1} worst landed->queryable=6.3s
+batch 52: files=1 rows=62 inserted=60 duplicates=0 quarantined=2 (conflicts 0) reasons={'bad_event_time': 1, 'bad_quantity': 1} worst landed->queryable=5.7s
+batch 53: files=2 rows=194 inserted=191 duplicates=0 quarantined=3 (conflicts 2) reasons={'bad_quantity': 1, 'event_id_conflict': 2} worst landed->queryable=7.3s
+26/12/17 19:56:52 WARN FileStreamSource: Listed 180 file(s) in 2068 ms
+batch 54: files=2 rows=112 inserted=108 duplicates=3 quarantined=1 (conflicts 0) reasons={'short_row': 1} worst landed->queryable=6.7s
+batch 55: files=1 rows=50 inserted=49 duplicates=0 quarantined=1 (conflicts 0) reasons={'bad_event_time': 1} worst landed->queryable=5.5s
+batch 56: files=2 rows=117 inserted=113 duplicates=2 quarantined=2 (conflicts 2) reasons={'event_id_conflict': 2} worst landed->queryable=7.8s
+26/12/17 19:57:07 WARN FileStreamSource: Listed 184 file(s) in 2076 ms
+batch 57: files=1 rows=69 inserted=67 duplicates=0 quarantined=2 (conflicts 0) reasons={'short_row': 1, 'bad_quantity': 1} worst landed->queryable=6.6s
+26/12/17 19:57:12 WARN FileStreamSource: Listed 186 file(s) in 2534 ms
+batch 58: files=2 rows=186 inserted=179 duplicates=4 quarantined=3 (conflicts 0) reasons={'bad_event_time': 3} worst landed->queryable=8.8s
+26/12/17 19:57:17 WARN FileStreamSource: Listed 188 file(s) in 2201 ms
+batch 59: files=2 rows=162 inserted=161 duplicates=0 quarantined=1 (conflicts 0) reasons={'bad_quantity': 1} worst landed->queryable=7.9s
+26/12/17 19:57:23 WARN FileStreamSource: Listed 189 file(s) in 3190 ms
+batch 60: files=1 rows=104 inserted=100 duplicates=2 quarantined=2 (conflicts 0) reasons={'bad_quantity': 1, 'short_row': 1} worst landed->queryable=8.0s
+26/12/17 19:57:25 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 5732 milliseconds
+batch 61: files=1 rows=91 inserted=90 duplicates=0 quarantined=1 (conflicts 0) reasons={'short_row': 1} worst landed->queryable=8.7s
+26/12/17 19:57:32 WARN FileStreamSource: Listed 190 file(s) in 2201 ms
+26/12/17 19:57:42 WARN FileStreamSource: Listed 190 file(s) in 2153 ms
+26/12/17 19:57:47 WARN FileStreamSource: Listed 190 file(s) in 2134 ms
+26/12/17 19:57:52 WARN FileStreamSource: Listed 190 file(s) in 2202 ms
+26/12/17 19:58:02 WARN FileStreamSource: Listed 190 file(s) in 2003 ms
+26/12/17 19:58:07 WARN FileStreamSource: Listed 190 file(s) in 2415 ms
+26/12/17 19:58:23 WARN FileStreamSource: Listed 190 file(s) in 3178 ms
+26/12/17 19:58:37 WARN FileStreamSource: Listed 190 file(s) in 2388 ms
+26/12/17 19:58:42 WARN FileStreamSource: Listed 190 file(s) in 2060 ms
+26/12/17 19:58:52 WARN FileStreamSource: Listed 190 file(s) in 2318 ms
+26/12/17 19:58:57 WARN FileStreamSource: Listed 190 file(s) in 2548 ms
+26/12/17 19:59:02 WARN FileStreamSource: Listed 190 file(s) in 2208 ms
+26/12/17 19:59:07 WARN FileStreamSource: Listed 190 file(s) in 2352 ms
+26/12/17 19:59:12 WARN FileStreamSource: Listed 190 file(s) in 2447 ms
+26/12/17 19:59:17 WARN FileStreamSource: Listed 190 file(s) in 2170 ms
+26/12/17 19:59:22 WARN FileStreamSource: Listed 190 file(s) in 2550 ms
+26/12/17 19:59:27 WARN FileStreamSource: Listed 190 file(s) in 2302 ms
+26/12/17 19:59:32 WARN FileStreamSource: Listed 190 file(s) in 2604 ms
+26/12/17 19:59:37 WARN FileStreamSource: Listed 190 file(s) in 2250 ms
+26/12/17 19:59:42 WARN FileStreamSource: Listed 190 file(s) in 2136 ms
+26/12/17 19:59:47 WARN FileStreamSource: Listed 190 file(s) in 2151 ms
+26/12/17 19:59:52 WARN FileStreamSource: Listed 190 file(s) in 2183 ms
+26/12/17 19:59:57 WARN FileStreamSource: Listed 190 file(s) in 2662 ms
