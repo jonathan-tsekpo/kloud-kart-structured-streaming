@@ -17,7 +17,7 @@ A streaming pipeline that loads Kloud Kart's shopper-event feed (CSV files dropp
 | 3. Decisions + latency | [`decisions/ADR-001…003`](decisions), [`latency_report.md`](latency_report.md) |
 | 4. Load test + "Is Spark justified?" | [`work/load_test/`](work/load_test), [`decisions/ADR-004-is-spark-justified.md`](decisions/ADR-004-is-spark-justified.md) |
 | 5. Freshness alert | [`jobs/freshness_alert.py`](jobs/freshness_alert.py), demonstrated in [`postmortem.md`](postmortem.md) |
-| 6. Runbook + post-mortem | [`runbook.md`](runbook.md), [`postmortem.md`](postmortem.md) (Drill 1, self-run rehearsal), [`work/drills/`](work/drills) |
+| 6. Runbook + post-mortem | [`runbook.md`](runbook.md), [`postmortem.md`](postmortem.md) (Drill 1, self-run rehearsal), [`work/drills/drill2_notes.md`](work/drills/drill2_notes.md) (Drill 2, self-run rehearsal), [`work/drills/`](work/drills) |
 | 7. Memo to Nana | [`client_memo.md`](client_memo.md) |
 | 8. Improvement | [`improvement.md`](improvement.md), [`sql/005_cart_gap.sql`](sql/005_cart_gap.sql) |
 
@@ -42,7 +42,7 @@ A streaming pipeline that loads Kloud Kart's shopper-event feed (CSV files dropp
    ```
    python run_all.py
    ```
-   This starts the containers, waits for the database, checks the landing folder is a volume, applies `sql/001` … `sql/005` in order (all re-runnable), then starts the streaming job and the freshness checker in the background.
+   This starts the containers, waits for the database, checks the landing folder is a volume, applies `sql/001` … `sql/006` in order (all re-runnable), then starts the streaming job and the freshness checker in the background.
 
 ## Run order
 
@@ -80,7 +80,7 @@ Each step resets the pipeline, runs a 3-minute feed at the asked rate, and appen
 ```
 jobs/            stream_events.py (Spark job) · kk_clean.py (cleaning rules) · kk_sink.py (exactly-once writer)
                  poll_events.py (plain-Python comparison) · freshness_alert.py · reconcile.py
-sql/             001–004 tables · 005 cart-gap improvement · demo_cart_gap.sql
+sql/             001–004 tables · 005 cart-gap improvement · 006 5-minute × device scoreboard (Drill 2) · demo_cart_gap.sql
 decisions/       ADR-001 … ADR-004
 work/            diagnosis/ (feed profile) · load_test/ (script + results) · drills/ (Drill 1 evidence)
 truth/           generator answer keys used for reconciliation

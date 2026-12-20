@@ -28,7 +28,10 @@ Duplicates are refused by the database (by event ID), not by the checkpoint. Tha
    Get-Content sql/002_products_and_flags.sql | docker compose exec -T db psql -U kloudkart -d kloudkart
    Get-Content sql/003_processed_files.sql | docker compose exec -T db psql -U kloudkart -d kloudkart
    Get-Content sql/004_freshness_alerts.sql | docker compose exec -T db psql -U kloudkart -d kloudkart
+   Get-Content sql/005_cart_gap.sql | docker compose exec -T db psql -U kloudkart -d kloudkart
+   Get-Content sql/006_scoreboard_5min_device.sql | docker compose exec -T db psql -U kloudkart -d kloudkart
    ```
+   (`python run_all.py` applies all six in this order.)
 4. Check: `docker compose exec db psql -U kloudkart -d kloudkart -c "select count(*) from products;"` → **26**.
 
 ## 3. Start, stop, check
@@ -129,14 +132,16 @@ docker compose exec db psql -U kloudkart -d kloudkart -c "select * from ingest_b
 
 ## 7. Drill 2 — a scoreboard change the checkpoint can't absorb
 
+*Rehearsed 20 Dec 2026 (5-minute × device scoreboard, `sql/006_scoreboard_5min_device.sql`): see `work/drills/drill2_notes.md`.*
+
 **Why our job is different.** Spark holds **no running totals** in this design (ADR-002): counting happens in PostgreSQL. So a change to *how the scoreboard is aggregated* (different minute size, an extra column, a different grouping) is a change to the database step and the scoreboard table, not to Spark's checkpoint state. If the change also alters what Spark reads, start a **new checkpoint** (step 4b). That's safe, because duplicates are refused by event ID.
 
 **Steps:**
-1. **Write the change down** exactly as the instructor gave it. Write the new table's `CREATE TABLE`, plus a `INSERT … SELECT … GROUP BY` that builds it from `shopper_events`, in `sql/006_<change>.sql`.
+1. **Write the change down** exactly as the instructor gave it. Write the new table's `CREATE TABLE`, plus a `INSERT … SELECT … GROUP BY` that builds it from `shopper_events`, in `sql/007_<change>.sql`.
 2. **Stop the job** (section 3). New files keep landing and wait in the folder. Nothing is lost; the alert may fire, which is expected during a deploy.
 3. **Build the new scoreboard with today's history**, in one transaction, from the stored events (which hold every accepted event, including late ones, at its true time):
    ```
-   Get-Content sql/006_<change>.sql | docker compose exec -T db psql -U kloudkart -d kloudkart
+   Get-Content sql/007_<change>.sql | docker compose exec -T db psql -U kloudkart -d kloudkart
    ```
 4. **Switch the job** to write the new scoreboard (code change in `jobs/kk_sink.py`), then start it.
    - **a.** If Spark's own query is unchanged: keep the checkpoint. Start with a new log name.
@@ -147,7 +152,7 @@ docker compose exec db psql -U kloudkart -d kloudkart -c "select * from ingest_b
      Spark will re-read every file in the folder once. Every old event is refused by its ID, and only events that landed during the switch are new. With the landing folder in a volume, 3,000 files took 95 s (17 Dec).
 5. **Prove the switch-over** counted nothing twice and skipped nothing:
    - `reconcile.py` → `RESULT PASS` for events.
-   - The new scoreboard's totals equal a fresh count from `shopper_events` (add that check to `reconcile.py` for the new table).
+   - The new scoreboard's totals equal a fresh count from `shopper_events`. `reconcile.py` checks the 5-minute × device scoreboard as `SCORE5`; add a similar check for any other new table.
    - The batch log shows no gap: the first batch after the restart covers the files that landed while the job was stopped.
 6. Keep the old checkpoint folder until the proof passes, then delete it.
 
